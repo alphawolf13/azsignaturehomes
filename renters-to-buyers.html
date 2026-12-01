@@ -104,7 +104,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 
 /* lease clock */
 #clock{position:relative;height:300vh;--bp:#0F3B6E;--bp-2:#0A2C55;--bp-ink:#E4F1FF;--bp-cyan:#9FD4FF;background:linear-gradient(var(--black),rgba(10,10,10,0) 14%,rgba(10,10,10,0) 86%,var(--black)),repeating-linear-gradient(0deg,rgba(228,241,255,.13) 0 1px,transparent 1px 120px),repeating-linear-gradient(90deg,rgba(228,241,255,.13) 0 1px,transparent 1px 120px),repeating-linear-gradient(0deg,rgba(228,241,255,.055) 0 1px,transparent 1px 24px),repeating-linear-gradient(90deg,rgba(228,241,255,.055) 0 1px,transparent 1px 24px),radial-gradient(ellipse at 60% 50%,var(--bp),var(--bp-2) 75%)}
-#clock .sticky{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center;overflow:hidden}
+#clock .sticky{position:sticky;top:0;height:100vh;height:100svh;box-sizing:border-box;padding:92px 0 20px;display:flex;align-items:flex-start;overflow:hidden}
+#clock .sticky>.clock-grid{margin:auto 0}
 #clock .house{display:block;width:100%;height:auto;max-height:36vh;margin-top:26px;pointer-events:none;overflow:visible}
 #clock .house .ln{fill:none;stroke:var(--bp-ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:.8}
 #clock .house .ln.thin{stroke-width:1.2;opacity:.55;stroke-dasharray:1}
@@ -249,6 +250,8 @@ footer .links a{margin-right:16px}
   .hero-grid,.clock-grid,.calc,.form-grid,.sec-head,.team{grid-template-columns:1fr}
   .receipt{justify-self:start;transform:rotate(1deg);max-width:420px}
   .clock-grid{gap:28px}
+  #clock .clock-grid{gap:20px}
+  #clock .house{max-height:22vh}
   .caption{min-height:2.6em}
   .path{grid-template-columns:70px 1fr;gap:18px}
   .path p{grid-column:2}
@@ -272,11 +275,19 @@ footer .links a{margin-right:16px}
   form,.inputs{padding:22px}
   section.pad{padding:84px 0}
   .bars{gap:22px}
-  #clock .house{max-height:17vh;margin-top:14px}
+  #clock .sticky{padding:76px 0 12px}
+  #clock .clock-grid{gap:16px}
+  #clock .bars{gap:16px}
+  #clock .bar-row .top{margin-bottom:6px}
+  #clock .bar-row .num{font-size:28px}
+  #clock .bar-row .lab small{font-size:12.5px}
+  #clock .track{height:14px}
+  #clock .ticks{margin-top:12px}
+  #clock .house{max-height:14vh;margin-top:10px}
   #clock .house .bp-lab{display:none}
   .clock-note{margin-top:12px;font-size:11.5px}
-  .yr b{font-size:60px;margin:2px 0 8px}
-  .caption{font-size:22px}
+  .yr b{font-size:52px;margin:2px 0 6px}
+  .caption{font-size:20px;min-height:2.4em}
 }
 </style>
 </head>
