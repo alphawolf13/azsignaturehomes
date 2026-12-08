@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>A Second Look: builder</title>
+<link rel="stylesheet" href="fonts.css">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>
+:root{--ink:#0b0b0b;--gold:#D9B641;--gold-dk:#AF8428;--bone:#E5E4E2;--paper:#F6F5F2;--mute:#5d5f63;--line:#d8d6d1;--red:#b3261e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Supreme",Arial,sans-serif;background:var(--paper);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Bespoke Slab",Georgia,serif;line-height:1.1;letter-spacing:-.01em}
+.bar{background:var(--ink);position:sticky;top:0;z-index:10}
+.bar .in{max-width:760px;margin:0 auto;padding:0 18px;height:60px;display:flex;align-items:center;justify-content:space-between}
+.bar img{height:34px}
+.bar button{background:none;border:1px solid #ffffff44;color:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer;min-height:40px}
+.wrap{max-width:760px;margin:0 auto;padding:24px 18px 70px}
+.k{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-dk)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 20px;margin-bottom:22px}
+.panel h2{font-size:26px;margin:6px 0 14px}
+label{display:block;font-size:14px;font-weight:700;margin:0 0 6px}
+input[type=text],input[type=password],input[type=number],textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;min-height:48px}
+textarea{min-height:110px;font-size:13px;font-family:Consolas,monospace}
+input:focus,textarea:focus{outline:none;border-color:var(--gold-dk)}
+.row{margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 12px}
+.grid .wide{grid-column:span 2}
+.seg{display:flex;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden;margin-bottom:14px}
+.seg button{flex:1;background:#fff;border:none;font:inherit;font-weight:700;font-size:15px;padding:11px 8px;cursor:pointer;min-height:46px}
+.seg button.on{background:var(--ink);color:var(--gold)}
+.btn{font:inherit;font-weight:700;font-size:16px;border-radius:999px;border:1.5px solid transparent;padding:12px 20px;cursor:pointer;min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink)}
+.btn.gold{background:var(--gold)}
+.btn.gold:hover{background:#e6c556}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.line{background:#fff;border-color:var(--ink)}
+.btn.full{width:100%}
+.btn:disabled,.btn[aria-disabled=true]{opacity:.5;cursor:default;pointer-events:none}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.hint{font-size:13px;color:var(--mute);margin-top:6px}
+.msg{font-size:15px;font-weight:700;margin-top:12px;display:none}
+.msg.err{color:var(--red);display:block}
+.msg.ok{color:#1d6b3a;display:block}
+.msg.info{color:var(--mute);display:block}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:4px 0 16px}
+.check input{width:20px;height:20px;margin-top:1px;flex:none}
+details{border:1px dashed var(--line);border-radius:12px;padding:12px 14px;margin-bottom:16px}
+details summary{font-weight:700;cursor:pointer;font-size:15px}
+details[open] summary{margin-bottom:10px}
+.thumb{display:flex;gap:12px;align-items:center;margin-top:10px}
+.thumb img{width:110px;height:76px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.thumb button{background:none;border:none;color:var(--red);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
+.audit-ok{background:#f3efe2;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
+.dupe{background:#fff6dc;border:1px solid #e8d38a;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+/* done card */
+.done{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center}
+.done .qr{width:150px;height:150px;padding:8px;border:2px solid var(--ink);border-radius:10px;background:#fff}
+.done .qr svg{width:100%;height:100%;display:block}
+.done a.url{font-weight:700;word-break:break-all;color:var(--ink)}
+/* list */
+.list-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:10px 0 12px;flex-wrap:wrap}
+.list-head h2{font-size:26px}
+.house{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;margin-bottom:10px;display:grid;grid-template-columns:28px 1fr;gap:10px}
+.house.off{opacity:.6}
+.house input[type=checkbox]{width:20px;height:20px;margin-top:3px}
+.house h3{font-size:19px}
+.house .sub{font-size:13px;color:var(--mute)}
+.chip{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:5px;margin-right:6px;vertical-align:2px}
+.chip.exp{background:var(--ink);color:var(--gold)}
+.chip.fsbo{background:var(--gold);color:var(--ink)}
+.chip.full{border:1px solid var(--ink)}
+.chip.offc{background:var(--bone);color:#444}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.acts a,.acts button{font:inherit;font-size:13px;font-weight:700;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;cursor:pointer;text-decoration:none;color:var(--ink);min-height:38px;display:inline-flex;align-items:center}
+.acts a:hover,.acts button:hover{border-color:var(--ink)}
+.empty{color:var(--mute);font-size:15px;padding:10px 0}
+.lock{min-height:100vh;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px}
+.lock .box{width:100%;max-width:380px}
+.lock img{height:44px;margin-bottom:28px}
+.lock h1{font-size:34px;margin:6px 0 8px}
+.lock p{color:#bdbdbd;margin-bottom:20px}
+.lock input{background:#151515;border-color:#333;color:#fff;margin-bottom:12px}
+.lock .msg.err{color:#ff8a80}
+[hidden]{display:none!important}
+@media(max-width:560px){.grid{grid-template-columns:1fr 1fr}.grid .wide{grid-column:span 2}.done{grid-template-columns:1fr}.done .qr{margin:0 auto}}
+</style>
+</head>
+<body>
+
+<!-- 1. Password -->
+<div class="lock" id="lock">
+  <form class="box" id="lockForm">
+    <img src="assets/logo-dark.png" alt="Arizona Signature Homes">
+    <div class="k" style="color:var(--gold)">A Second Look</div>
+    <h1>Michael's builder</h1>
+    <p>Type an address, and its page and door hanger are ready in a minute.</p>
+    <label for="pw" style="color:#ddd">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <button class="btn gold full" type="submit">Open</button>
+    <div class="msg" id="lockMsg"></div>
+  </form>
+</div>
+
+<div id="main" hidden>
+  <header class="bar"><div class="in"><img src="assets/logo-dark.png" alt="Arizona Signature Homes"><button id="lockBtn" type="button">Lock</button></div></header>
+  <div class="wrap">
+
+    <!-- 2. New house: address -->
+    <section class="panel" id="start">
+      <div class="k">New house</div>
+      <h2>Who are we knocking on?</h2>
+      <div class="seg" id="typeSeg"><button type="button" data-t="expired" class="on">Expired</button><button type="button" data-t="fsbo">For sale by owner</button></div>
+      <form id="lookForm">
+        <label for="addr">Address</label>
+        <input id="addr" type="text" autocomplete="off" placeholder="1234 W Example Rd, Glendale, AZ 85308" required>
+        <div class="hint">Street, city, state and ZIP.</div>
+        <div class="btns" style="margin-top:14px"><button class="btn gold" type="submit" id="lookBtn">Look it up</button><button class="btn line" type="button" id="manualBtn">Type it in myself</button></div>
+        <div class="msg" id="lookMsg"></div>
+      </form>
+    </section>
+
+    <!-- 3. Details (new or edit) -->
+    <section class="panel" id="details" hidden>
+      <div class="k" id="dKicker">Step 2 of 2</div>
+      <h2 id="dTitle">Check the details</h2>
+      <div class="dupe" id="dupe" hidden></div>
+      <div class="seg" id="typeSeg2"><button type="button" data-t="expired">Expired</button><button type="button" data-t="fsbo">For sale by owner</button></div>
+      <div class="row"><label for="d-street">Street</label><input id="d-street" type="text" required></div>
+      <div class="row"><label for="d-city">City, state and ZIP</label><input id="d-city" type="text"></div>
+      <div class="grid row">
+        <div><label for="d-beds">Beds</label><input id="d-beds" type="text" inputmode="decimal"></div>
+        <div><label for="d-baths">Baths</label><input id="d-baths" type="text" inputmode="decimal"></div>
+        <div><label for="d-sqft">Sq ft</label><input id="d-sqft" type="text" inputmode="numeric"></div>
+        <div><label for="d-year">Year built</label><input id="d-year" type="text" inputmode="numeric"></div>
+        <div class="wide"><label for="d-lot">Lot</label><input id="d-lot" type="text" placeholder="0.18 acre lot"></div>
+      </div>
+      <div class="hint" id="factsNote" style="margin:-6px 0 14px"></div>
+      <div class="row"><label for="d-feature">One line about the home (optional)</label><input id="d-feature" type="text" maxlength="60" placeholder="Pool and mountain views"></div>
+
+      <div class="row">
+        <label>Your own street photo (optional)</label>
+        <input id="d-photo" type="file" accept="image/*">
+        <div class="hint">Only a photo you took yourself. Never the old listing's photos.</div>
+        <div class="thumb" id="thumb" hidden><img id="thumbImg" alt=""><button type="button" id="photoRemove">Remove photo</button></div>
+      </div>
+
+      <details id="auditBox">
+        <summary>Full audit (optional): paste the pop-by row</summary>
+        <div class="hint" style="margin:0 0 8px">In your Listing Audit Claude, type "pop-by row", copy the line in the box, and paste it here. The page then shows the full audit: verdicts, the price chart and the plan.</div>
+        <textarea id="d-row" placeholder="Paste the pop-by row here"></textarea>
+        <div class="msg" id="rowMsg"></div>
+        <div class="audit-ok" id="auditOk" hidden></div>
+      </details>
+
+      <label class="check"><input type="checkbox" id="d-status"> <span id="statusLabel">I checked today: this home is not listed with another agent.</span></label>
+      <label class="check" id="showWrap" hidden><input type="checkbox" id="d-show" checked> <span>Page is on (untick to turn it off, for example if the home relists with another agent)</span></label>
+
+      <div class="btns"><button class="btn gold" type="button" id="saveBtn">Create the page</button><button class="btn line" type="button" id="cancelBtn">Cancel</button></div>
+      <div class="msg" id="saveMsg"></div>
+    </section>
+
+    <!-- 4. Done -->
+    <section class="panel" id="done" hidden>
+      <div class="k">Ready</div>
+      <h2 id="doneTitle">The page is live</h2>
+      <div class="done">
+        <div class="qr" id="doneQr"></div>
+        <div>
+          <a class="url" id="doneUrl" target="_blank" rel="noopener"></a>
+          <div class="btns" style="margin-top:14px">
+            <a class="btn gold" id="doneOpen" target="_blank" rel="noopener">Open the page</a>
+            <a class="btn dark" id="doneHanger" target="_blank" rel="noopener">Print the door hanger</a>
+            <button class="btn line" type="button" id="doneCopy">Copy link</button>
+          </div>
+        </div>
+      </div>
+      <div class="btns" style="margin-top:16px"><button class="btn line full" type="button" id="doneNext">Add another house</button></div>
+    </section>
+
+    <!-- 5. Houses -->
+    <div class="list-head"><h2>Your houses</h2><a class="btn dark" id="printSel" target="_blank" rel="noopener" aria-disabled="true">Print door hangers</a></div>
+    <div class="hint" style="margin:-6px 0 12px">Tick the houses to print, two hangers per letter page.</div>
+    <div id="list"><div class="empty">Loading...</div></div>
+  </div>
+</div>
+
+<script src="sl.js"></script>
+<script>
+(function () {
+  const S = window.SL, E = S.esc;
+  const $ = id => document.getElementById(id);
+  const COLS = ["code","show","type","street","city_zip","beds","baths","sqft","year_built","lot","feature",
+    "list_date","off_market_date","days_on_market","showings","original_price","last_price","price_changes",
+    "photo_count","comps_count","comps_window","comps_ppsf_low","comps_ppsf_mid","comps_ppsf_high",
+    "comps_dom_mid","comps_sale_to_list_mid","price_verdict","price_note","product_verdict","product_note",
+    "marketing_verdict","marketing_note","plan_1","plan_2","plan_3","plan_4","source_line","photo_url","status_checked"];
+  const AUDIT = COLS.slice(COLS.indexOf("list_date"), COLS.indexOf("photo_url"));
+  const FACTS = ["beds", "baths", "sqft", "year_built"];
+  const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Phoenix" });
+
+  let houses = [];
+  let rec = null;          /* the record being created or edited */
+  let photoData = "";      /* a new photo waiting to upload */
+  let startType = "expired";
+  const selected = new Set();
+
+  function show(el, on) { $(el).hidden = !on; }
+  function say(id, text, kind) { const m = $(id); m.className = "msg " + (kind || ""); m.textContent = text || ""; }
+
+  /* ---------- password ---------- */
+  async function unlock(key) {
+    S.setKey(key);
+    const r = await S.api("list", { auth: true });
+    if (r.ok) { show("lock", false); show("main", true); houses = r.records || []; drawList(); return true; }
+    S.setKey("");
+    say("lockMsg", r.status === 401 ? "That password didn't work." : "Couldn't reach the site. Try again in a minute.", "err");
+    return false;
+  }
+  $("lockForm").addEventListener("submit", async e => { e.preventDefault(); say("lockMsg", "Checking...", "info"); await unlock($("pw").value); });
+  $("lockBtn").addEventListener("click", () => { S.setKey(""); location.reload(); });
+  if (S.getKey()) unlock(S.getKey()).then(ok => { if (!ok) say("lockMsg", "", ""); });
+
+  /* ---------- type toggles ---------- */
+  function setSeg(seg, t) { $(seg).querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.t === t)); }
+  $("typeSeg").addEventListener("click", e => { if (e.target.dataset.t) { startType = e.target.dataset.t; setSeg("typeSeg", startType); } });
+  $("typeSeg2").addEventListener("click", e => { if (e.target.dataset.t && rec) { rec.type = e.target.dataset.t; setSeg("typeSeg2", rec.type); } });
+
+  /* ---------- step 1: look up ---------- */
+  $("lookForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const address = $("addr").value.trim();
+    if (address.length < 8) return say("lookMsg", "Type the full address: street, city, state and ZIP.", "err");
+    $("lookBtn").disabled = true; say("lookMsg", "Looking it up...", "info");
+    const r = await S.api("lookup", { auth: true, body: { address } });
+    $("lookBtn").disabled = false;
+    if (r.ok && r.found) { say("lookMsg", ""); openDetails(Object.assign({ type: startType }, r.facts), "found"); }
+    else if (r.ok) { say("lookMsg", ""); openDetails(splitAddress(address), "notfound"); }
+    else if (r.status === 401) { S.setKey(""); location.reload(); }
+    else say("lookMsg", r.error === "data-limit" ? "The property data service hit its monthly limit. Type the facts in yourself for now." : "The lookup didn't work just now. You can type the facts in yourself.", "err");
+  });
+  $("manualBtn").addEventListener("click", () => openDetails(splitAddress($("addr").value.trim()), "manual"));
+  function splitAddress(a) {
+    const i = a.indexOf(",");
+    return { type: startType, street: i > 0 ? a.slice(0, i).trim() : a, city_zip: i > 0 ? a.slice(i + 1).trim() : "" };
+  }
+
+  /* ---------- step 2: details ---------- */
+  const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  function openDetails(r, how) {
+    rec = r; photoData = "";
+    const editing = !!rec.code;
+    $("dKicker").textContent = editing ? "Edit" : "Step 2 of 2";
+    $("dTitle").textContent = editing ? rec.street : "Check the details";
+    $("saveBtn").textContent = editing ? "Save changes" : "Create the page";
+    $("statusLabel").textContent = editing
+      ? "I checked again today: this home is not listed with another agent." + (rec.status_checked ? " (Last checked " + rec.status_checked + ".)" : "")
+      : "I checked today: this home is not listed with another agent.";
+    show("showWrap", editing); $("d-show").checked = rec.show !== "no";
+    $("d-status").checked = false;
+    setSeg("typeSeg2", rec.type || "expired");
+    $("d-street").value = rec.street || ""; $("d-city").value = rec.city_zip || "";
+    $("d-beds").value = rec.beds || ""; $("d-baths").value = rec.baths || ""; $("d-sqft").value = rec.sqft || "";
+    $("d-year").value = rec.year_built || ""; $("d-lot").value = rec.lot || ""; $("d-feature").value = rec.feature || "";
+    $("factsNote").textContent = how === "found" ? "Filled in from public records. Fix anything that's off."
+      : how === "notfound" ? "No public record came back for that address. Type what you know, or leave it blank."
+      : editing ? "" : "Type what you know, or leave it blank.";
+    $("d-photo").value = ""; drawThumb(rec.photo_url || "");
+    $("d-row").value = ""; say("rowMsg", ""); drawAudit();
+    $("auditBox").open = false;
+    const dupe = !editing && houses.find(h => norm(h.street) === norm(rec.street) && norm(h.city_zip).slice(0, 6) === norm(rec.city_zip).slice(0, 6));
+    $("dupe").innerHTML = dupe ? `You already made a page for this address on ${E((dupe.created || "").slice(0, 10))}. <a href="#" id="dupeEdit">Edit that one instead</a>.` : "";
+    show("dupe", !!dupe);
+    if (dupe) $("dupeEdit").addEventListener("click", ev => { ev.preventDefault(); openDetails(Object.assign({}, dupe), "edit"); });
+    say("saveMsg", "");
+    show("start", false); show("done", false); show("details", true);
+    $("details").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function closeDetails() { rec = null; show("details", false); show("start", true); }
+  $("cancelBtn").addEventListener("click", closeDetails);
+
+  function drawThumb(src) { show("thumb", !!src); $("thumbImg").src = src || ""; }
+  $("photoRemove").addEventListener("click", () => { photoData = ""; $("d-photo").value = ""; if (rec) rec.photo_url = ""; drawThumb(""); });
+
+  /* Shrink the photo on the phone before it uploads: 1600 px on the long side, JPEG. */
+  $("d-photo").addEventListener("change", () => {
+    const f = $("d-photo").files[0];
+    if (!f) return;
+    const url = URL.createObjectURL(f), img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      photoData = c.toDataURL("image/jpeg", 0.82);
+      URL.revokeObjectURL(url); drawThumb(photoData);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); $("d-photo").value = ""; say("saveMsg", "That photo couldn't be opened. Try a JPEG or PNG.", "err"); };
+    img.src = url;
+  });
+
+  /* The pop-by row: tab-separated, in the Listing Audit column order. */
+  function parseRow(text) {
+    const line = text.replace(/```[a-z]*/gi, "").split(/\r?\n/).map(l => l.trim()).filter(l => l.includes("\t")).sort((a, b) => b.length - a.length)[0] || "";
+    const cells = line.split("\t").map(c => c.trim());
+    if (cells.length < 30 || !/^(expired|fsbo)$/i.test(cells[2] || "")) return null;
+    const o = {};
+    COLS.forEach((k, i) => { if (cells[i]) o[k] = cells[i]; });
+    return o;
+  }
+  $("d-row").addEventListener("input", () => {
+    const text = $("d-row").value.trim();
+    if (!text) return say("rowMsg", "");
+    const row = parseRow(text);
+    if (!row) return say("rowMsg", "That doesn't look like a pop-by row. Copy the whole line from the box in the Listing Audit chat.", "err");
+    AUDIT.forEach(k => { delete rec[k]; if (row[k]) rec[k] = row[k]; });
+    let factsFromRow = false;
+    FACTS.concat(["lot", "feature"]).forEach(k => { if (row[k]) { rec[k] = row[k]; if (FACTS.includes(k)) factsFromRow = true; } });
+    if (factsFromRow) rec.facts_source = "";
+    if (row.status_checked) rec.status_checked = row.status_checked;
+    if (row.type) { rec.type = row.type.toLowerCase(); setSeg("typeSeg2", rec.type); }
+    if (!$("d-street").value && row.street) $("d-street").value = row.street;
+    if (!$("d-city").value && row.city_zip) $("d-city").value = row.city_zip;
+    ["beds", "baths", "sqft", "lot", "feature"].forEach(k => { if (row[k]) $("d-" + k).value = row[k]; });
+    if (row.year_built) $("d-year").value = row.year_built;
+    if (row.street && norm(row.street) !== norm($("d-street").value)) say("rowMsg", "Heads up: the row is for " + row.street + ". Make sure it's the same house.", "err");
+    else say("rowMsg", "Audit row read.", "ok");
+    drawAudit();
+  });
+  function drawAudit() {
+    const has = rec && (rec.price_verdict || rec.product_verdict || rec.marketing_verdict);
+    show("auditOk", !!has);
+    if (has) $("auditOk").innerHTML = `<b>Full audit on this page.</b> Price: ${E(rec.price_verdict || "n/a")}. Product: ${E(rec.product_verdict || "n/a")}. Marketing: ${E(rec.marketing_verdict || "n/a")}. <a href="#" id="auditClear">Remove the audit</a>`;
+    if (has) $("auditClear").addEventListener("click", e => { e.preventDefault(); AUDIT.forEach(k => delete rec[k]); $("d-row").value = ""; say("rowMsg", ""); drawAudit(); });
+  }
+
+  $("saveBtn").addEventListener("click", async () => {
+    const editing = !!rec.code;
+    rec.street = $("d-street").value.trim(); rec.city_zip = $("d-city").value.trim();
+    rec.beds = $("d-beds").value.trim(); rec.baths = $("d-baths").value.trim(); rec.sqft = $("d-sqft").value.replace(/[^\d]/g, "");
+    rec.year_built = $("d-year").value.trim(); rec.lot = $("d-lot").value.trim(); rec.feature = $("d-feature").value.trim();
+    if (editing) rec.show = $("d-show").checked ? "yes" : "no";
+    if (!rec.street) return say("saveMsg", "Add the street address.", "err");
+    if (!editing && !$("d-status").checked) return say("saveMsg", "Tick the box once you've checked the home isn't listed with another agent.", "err");
+    if ($("d-status").checked) rec.status_checked = today();
+    $("saveBtn").disabled = true; say("saveMsg", editing ? "Saving..." : "Creating the page...", "info");
+
+    let r = await S.api("save", { auth: true, body: { record: rec } });
+    if (r.ok && photoData) {
+      say("saveMsg", "Uploading the photo...", "info");
+      const p = await S.api("photo", { auth: true, body: { code: r.record.code, image: photoData } });
+      if (p.ok) r = p; else say("saveMsg", "The page is saved, but the photo didn't upload. Edit the house to try again.", "err");
+    }
+    $("saveBtn").disabled = false;
+    if (!r.ok) {
+      if (r.status === 401) { S.setKey(""); location.reload(); return; }
+      return say("saveMsg", "That didn't save. Check the connection and try again.", "err");
+    }
+    const saved = r.record;
+    houses = [saved].concat(houses.filter(h => h.code !== saved.code));
+    drawList();
+    if (editing) { closeDetails(); say("lookMsg", "Saved: " + saved.street + (saved.show === "no" ? " (page is off)" : ""), "ok"); }
+    else { $("addr").value = ""; showDone(saved); }
+  });
+
+  /* ---------- step 3: done ---------- */
+  function qrSvg(url) {
+    if (typeof qrcode !== "function") return "";
+    const q = qrcode(0, "M"); q.addData(url); q.make();
+    return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  }
+  function showDone(h) {
+    const url = S.pageUrl(h.code);
+    $("doneTitle").textContent = h.street + " is ready";
+    $("doneQr").innerHTML = qrSvg(url);
+    $("doneUrl").textContent = url.replace(/^https:\/\//, ""); $("doneUrl").href = S.pagePath(h.code);
+    $("doneOpen").href = S.pagePath(h.code); $("doneHanger").href = S.hangerPath([h.code]);
+    $("doneCopy").onclick = () => copy(url, $("doneCopy"));
+    show("details", false); show("done", true); rec = null;
+    $("done").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  $("doneNext").addEventListener("click", () => { show("done", false); show("start", true); $("addr").focus(); });
+  function copy(text, btn) {
+    const done = () => { const t = btn.textContent; btn.textContent = "Copied"; setTimeout(() => btn.textContent = t, 1500); };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => prompt("Copy this link:", text));
+    else prompt("Copy this link:", text);
+  }
+
+  /* ---------- the list ---------- */
+  function drawList() {
+    const el = $("list");
+    if (!houses.length) { el.innerHTML = '<div class="empty">No houses yet. Your first one goes above.</div>'; updatePrint(); return; }
+    el.innerHTML = houses.map(h => {
+      const off = h.show === "no", full = h.price_verdict || h.product_verdict || h.marketing_verdict;
+      return `<div class="house${off ? " off" : ""}">
+        <input type="checkbox" data-sel="${E(h.code)}" ${selected.has(h.code) ? "checked" : ""} ${off ? "disabled" : ""} aria-label="Select ${E(h.street)}">
+        <div><div><span class="chip ${h.type === "fsbo" ? "fsbo" : "exp"}">${h.type === "fsbo" ? "FSBO" : "Expired"}</span>${full ? '<span class="chip full">Full audit</span>' : ""}${off ? '<span class="chip offc">Off</span>' : ""}</div>
+          <h3>${E(h.street)}</h3>
+          <div class="sub">${E(h.city_zip || "")} · code ${E(h.code)} · made ${E((h.created || "").slice(0, 10))}</div>
+          <div class="acts">
+            ${off ? "" : `<a href="${S.pagePath(h.code)}" target="_blank" rel="noopener">Open page</a><a href="${S.hangerPath([h.code])}" target="_blank" rel="noopener">Door hanger</a>`}
+            <button type="button" data-edit="${E(h.code)}">Edit</button>
+            <button type="button" data-toggle="${E(h.code)}">${off ? "Turn page on" : "Turn page off"}</button>
+          </div></div></div>`;
+    }).join("");
+    updatePrint();
+  }
+  function updatePrint() {
+    [...selected].forEach(c => { const h = houses.find(x => x.code === c); if (!h || h.show === "no") selected.delete(c); });
+    $("printSel").setAttribute("aria-disabled", selected.size ? "false" : "true");
+    $("printSel").href = selected.size ? S.hangerPath([...selected]) : "#";
+    $("printSel").textContent = selected.size ? `Print ${selected.size} door hanger${selected.size > 1 ? "s" : ""}` : "Print door hangers";
+  }
+  $("list").addEventListener("change", e => { const c = e.target.dataset.sel; if (c) { e.target.checked ? selected.add(c) : selected.delete(c); updatePrint(); } });
+  $("list").addEventListener("click", async e => {
+    const ed = e.target.dataset.edit, tg = e.target.dataset.toggle;
+    if (ed) openDetails(Object.assign({}, houses.find(h => h.code === ed)), "edit");
+    if (tg) {
+      const h = Object.assign({}, houses.find(x => x.code === tg));
+      const turningOff = h.show !== "no";
+      /* Turning a page off takes a second tap, so it never happens by accident. */
+      if (turningOff && e.target.dataset.armed !== "1") {
+        e.target.dataset.armed = "1"; e.target.textContent = "Tap again: the QR will say no longer available";
+        setTimeout(() => { if (e.target.isConnected) { e.target.dataset.armed = ""; e.target.textContent = "Turn page off"; } }, 5000);
+        return;
+      }
+      h.show = turningOff ? "no" : "yes";
+      e.target.disabled = true;
+      const r = await S.api("save", { auth: true, body: { record: h } });
+      if (r.ok) { houses = houses.map(x => x.code === tg ? r.record : x); drawList(); }
+      else { e.target.disabled = false; e.target.textContent = "Didn't save. Tap to try again"; e.target.dataset.armed = ""; }
+    }
+  });
+})();
+</script>
+</body>
+</html>

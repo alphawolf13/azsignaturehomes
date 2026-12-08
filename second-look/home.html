@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>A second look | Arizona Signature Homes</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{--ink:#0b0b0b;--ink2:#1a1a1a;--gold:#D9B641;--gold-dk:#AF8428;--bone:#E5E4E2;--paper:#F6F5F2;--mute:#5d5f63;--line:#d8d6d1}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Supreme",Arial,sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;line-height:1.55}
+h1,h2,h3,.slab{font-family:"Bespoke Slab",Georgia,serif;line-height:1.08;letter-spacing:-.01em}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+.sample{background:#b3261e;color:#fff;text-align:center;font-size:13px;font-weight:700;letter-spacing:.06em;padding:7px 10px}
+/* top bar */
+.bar{background:var(--ink);border-bottom:1px solid #222;position:sticky;top:0;z-index:20}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.bar img{height:38px;width:auto;display:block}
+.btn{font-family:inherit;display:inline-flex;align-items:center;gap:8px;border-radius:999px;font-weight:700;text-decoration:none;padding:12px 20px;font-size:15px;border:1.5px solid transparent;cursor:pointer;min-height:44px}
+.btn-gold{background:var(--gold);color:var(--ink)}
+.btn-gold:hover{background:#e6c556}
+.btn-line{border-color:#ffffff55;color:#fff}
+.btn-line:hover{border-color:var(--gold);color:var(--gold)}
+.bar .btn{padding:9px 16px;font-size:14px}
+/* hero */
+.hero{background:var(--ink);color:#fff;padding:56px 0 0;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;right:-180px;top:-120px;width:520px;height:520px;border:1px solid #D9B64133;border-radius:50%}
+.hero:after{content:"";position:absolute;right:-90px;top:-30px;width:340px;height:340px;border:1px solid #D9B64122;border-radius:50%}
+.hero-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:40px;align-items:end;position:relative;z-index:1}
+.eyebrow{color:var(--gold);font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.hero h1{font-size:clamp(38px,6.4vw,68px);font-weight:800;margin:14px 0 6px}
+.hero .city{color:#cfcfcf;font-size:18px}
+.lede{font-size:19px;color:#e9e9e9;max-width:560px;margin:22px 0 28px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.hero-photo{border-radius:14px 14px 0 0;overflow:hidden;align-self:stretch;min-height:260px;background:#222}
+.hero-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.hero-card{border:1px solid #333;border-bottom:none;border-radius:14px 14px 0 0;padding:22px 24px;background:#111}
+.hero-card .k{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#9a9a9a;font-weight:700}
+.hero-card .facts{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin-top:14px}
+.hero-card .facts b{display:block;font-family:"Bespoke Slab",Georgia,serif;font-size:24px;color:#fff;font-weight:700}
+.hero-card .facts span{font-size:13px;color:#a9a9a9}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #2a2a2a;margin-top:44px;position:relative;z-index:1}
+.stat{padding:22px 18px 26px;border-right:1px solid #2a2a2a}
+.stat:last-child{border-right:none}
+.stat b{display:block;font-family:"Bespoke Slab",Georgia,serif;font-weight:800;font-size:clamp(30px,4.4vw,46px);color:var(--gold);line-height:1}
+.stat span{display:block;margin-top:8px;color:#cfcfcf;font-size:14px}
+/* sections */
+section.s{padding:72px 0}
+.s-head{max-width:640px;margin-bottom:34px}
+.s-head h2{font-size:clamp(30px,4vw,42px);font-weight:800}
+.s-head p{color:var(--mute);font-size:17px;margin-top:10px}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-dk);margin-bottom:10px}
+/* verdict cards */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px 22px 26px;position:relative}
+.card h3{font-size:26px;font-weight:800}
+.card .n{position:absolute;right:20px;top:18px;font-family:"Bespoke Slab",Georgia,serif;font-size:42px;font-weight:800;color:#ece9e1;line-height:1}
+.chip{display:inline-block;margin:12px 0 14px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:6px 10px;border-radius:6px}
+.chip.big{background:var(--ink);color:var(--gold)}
+.chip.work{background:var(--gold);color:var(--ink)}
+.chip.ok{border:1.5px solid var(--ink);color:var(--ink);padding:4.5px 9px}
+.chip.na{background:var(--bone);color:#444}
+.card p{font-size:16px}
+/* price chart */
+.pricebox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:30px 28px 26px}
+.track{position:relative;height:150px;margin:10px 8px 0}
+.rail{position:absolute;left:0;right:0;top:74px;height:6px;background:var(--bone);border-radius:3px}
+.band{position:absolute;top:66px;height:22px;background:var(--gold);border-radius:6px}
+.mid{position:absolute;top:60px;width:3px;height:34px;background:var(--ink);margin-left:-1.5px}
+.pin{position:absolute;width:0;top:0;height:150px}
+.pin i{position:absolute;left:-8px;width:16px;height:16px;border-radius:50%;background:var(--ink);border:3px solid #fff;box-shadow:0 0 0 1.5px var(--ink)}
+.pin.up i{top:69px}.pin.dn i{top:69px}
+.pin .lab{position:absolute;white-space:nowrap;transform:translateX(-50%);font-size:13px;line-height:1.25;text-align:center}
+.pin.up .lab{bottom:88px}.pin.dn .lab{top:96px}
+.pin .lab b{display:block;font-family:"Bespoke Slab",Georgia,serif;font-size:19px}
+.band-lab{position:absolute;top:96px;transform:translateX(-50%);font-size:13px;color:var(--gold-dk);font-weight:700;white-space:nowrap;text-align:center}
+.legend{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px;border-top:1px solid var(--line);padding-top:20px}
+.legend b{display:block;font-family:"Bespoke Slab",Georgia,serif;font-size:24px}
+.legend span{font-size:14px;color:var(--mute)}
+.src{font-size:12.5px;color:var(--mute);margin-top:16px}
+/* plan */
+.plan{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 28px;counter-reset:p}
+.step{display:flex;gap:16px;align-items:flex-start;padding:18px 0;border-top:2px solid var(--ink)}
+.step:before{counter-increment:p;content:counter(p,decimal-leading-zero);font-family:"Bespoke Slab",Georgia,serif;font-weight:800;font-size:28px;color:var(--gold-dk);line-height:1;min-width:46px}
+.step p{font-size:17px;font-weight:500}
+.note{font-size:14px;color:var(--mute);margin-top:18px}
+/* michael */
+.who{background:var(--ink);color:#fff}
+.who-grid{display:grid;grid-template-columns:260px 1fr;gap:44px;align-items:center}
+.who img{width:100%;border-radius:14px;display:block;aspect-ratio:4/5;object-fit:cover;object-position:top}
+.who h2{font-size:clamp(28px,3.6vw,40px);font-weight:800}
+.who p{color:#d9d9d9;font-size:18px;margin-top:14px;max-width:560px}
+.who .ctas{margin-top:24px}
+/* form */
+.formbox{display:grid;grid-template-columns:.9fr 1.1fr;gap:40px;align-items:start}
+form{background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px}
+label{display:block;font-size:14px;font-weight:700;margin:0 0 6px}
+input[type=text],input[type=tel],input[type=email],select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;margin-bottom:14px;min-height:46px}
+input:focus,select:focus{outline:none;border-color:var(--gold-dk)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--mute);margin:4px 0 18px;font-weight:400}
+.consent input{margin-top:3px;width:18px;height:18px;flex:none}
+form .btn{width:100%;justify-content:center;font-size:16px}
+.msg{margin-top:14px;font-size:15px;font-weight:700;display:none}
+.hp{position:absolute;left:-9999px}
+.bullets{list-style:none;margin-top:18px}
+.bullets li{padding:10px 0 10px 28px;position:relative;border-bottom:1px solid var(--line);font-size:16px}
+.bullets li:before{content:"";position:absolute;left:0;top:18px;width:12px;height:12px;background:var(--gold);border-radius:3px}
+.hero-grid.solo{grid-template-columns:1fr}
+.hero-pad{height:56px}
+.hero-card .facts .lotf{grid-column:1/-1}
+.factsrc{font-size:12px;color:#8a8a8a;margin-top:14px}
+.card p.cov{color:#333;margin-top:12px}
+.consent a{color:var(--ink)}
+.cf-turnstile{margin-bottom:12px}
+.btn:disabled{opacity:.6;cursor:default}
+/* footer */
+footer{background:#050505;color:#9b9b9b;font-size:13px;padding:34px 0 40px}
+footer .row{display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+footer img{height:44px;width:auto}
+footer p{max-width:860px}
+/* empty state */
+.empty{min-height:70vh;display:flex;align-items:center;background:var(--ink);color:#fff}
+.empty h1{font-size:40px;margin-bottom:12px}
+.empty p{color:#ccc;font-size:18px;margin-bottom:22px}
+.loading{min-height:60vh}
+@media (max-width:860px){
+ .hero{padding-top:38px}
+ .hero-grid,.formbox,.who-grid{grid-template-columns:1fr}
+ .hero-card{border-radius:12px;border-bottom:1px solid #333;margin-top:4px}
+ .hero-photo{min-height:220px;border-radius:12px;margin-bottom:-1px}
+ .stats{grid-template-columns:1fr 1fr;margin-top:30px}
+ .stat:nth-child(2){border-right:none}
+ .stat:nth-child(-n+2){border-bottom:1px solid #2a2a2a}
+ .cards,.plan,.legend{grid-template-columns:1fr}
+ section.s{padding:52px 0}
+ .who img{max-width:220px}
+ .lede{font-size:17px}
+ .two{grid-template-columns:1fr}
+ .pricebox{padding:24px 16px 20px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div id="app" class="loading"></div>
+
+<script src="sl.js"></script>
+<script>
+(async function () {
+  const C = window.SL_CONFIG, S = window.SL, E = S.esc;
+  const app = document.getElementById("app");
+  const code = S.codeFromLocation();
+  const tel = `<a class="btn btn-gold" href="tel:${C.PHONE_TEL}">Call or text ${C.PHONE_DISPLAY}</a>`;
+  const bar = () => `<header class="bar"><div class="wrap"><img src="assets/logo-dark.png" alt="Arizona Signature Homes"><a class="btn btn-gold" href="tel:${C.PHONE_TEL}">Call Michael</a></div></header>`;
+
+  function emptyState(title, line) {
+    app.className = "";
+    app.innerHTML = `${bar()}<div class="empty"><div class="wrap"><h1 class="slab">${title}</h1><p>${line}</p>${tel}</div></div>`;
+  }
+
+  const got = code ? await S.api("get", { query: "?c=" + encodeURIComponent(code) }) : { ok: false, status: 404 };
+  if (!got.ok) {
+    if (got.status === 404 || got.status === 410) return emptyState("This page isn't available anymore.", "If you'd still like a second look at your home, Michael is happy to help.");
+    return emptyState("This page is taking a break.", "Michael can walk you through it by phone.");
+  }
+  const r = got.record;
+
+  const fsbo = r.type === "fsbo";
+  const full = !!(r.price_verdict || r.product_verdict || r.marketing_verdict);
+  const M = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const iso = /^(\d{4})-(\d{2})-(\d{2})\s+to\s+(\d{4})-(\d{2})-(\d{2})$/.exec(r.comps_window || "");
+  if (iso) r.comps_window = `${M[+iso[2]-1]} ${+iso[3]}${iso[1] !== iso[4] ? ", " + iso[1] : ""} to ${M[+iso[5]-1]} ${+iso[6]}, ${iso[4]}`;
+  const sqft = S.num(r.sqft);
+  const launchPpsf = sqft && S.num(r.original_price) ? S.num(r.original_price) / sqft : null;
+  const lastPpsf = sqft && S.num(r.last_price) ? S.num(r.last_price) / sqft : null;
+  document.title = `A second look at ${r.street} | Arizona Signature Homes`;
+
+  /* hero stats (full audit only), only the ones the record has */
+  const stats = [];
+  const add = (v, label) => { if (v !== "" && v != null) stats.push(`<div class="stat"><b>${E(v)}</b><span>${E(label)}</span></div>`); };
+  if (full && fsbo) {
+    add(r.days_on_market, "days advertised");
+    add(S.money(r.last_price), "asking price");
+    add(r.photo_count, "photos online");
+    add(r.comps_count, "nearby sales compared");
+  } else if (full) {
+    add(r.days_on_market, "days on the market");
+    add(r.showings, "showings");
+    add(r.price_changes, r.price_changes === "1" ? "price change" : "price changes");
+    add(r.photo_count, "listing photos");
+  }
+
+  const facts = [["beds", "Bedrooms"], ["baths", "Bathrooms"], ["sqft", "Sq ft"], ["year_built", "Built"], ["lot", "Lot"]]
+    .filter(([k]) => r[k]).map(([k, l]) => `<div${k === "lot" ? ' class="lotf"' : ""}><b>${E(k === "sqft" && S.num(r[k]) ? S.num(r[k]).toLocaleString("en-US") : k === "lot" ? r[k].replace(/\s*lot$/i, "") : r[k])}</b><span>${l}</span></div>`).join("");
+  const heroSide = r.photo_url
+    ? `<div class="hero-photo"><img src="${E(r.photo_url)}" alt="${E(r.street)}"></div>`
+    : facts ? `<div class="hero-card"><div class="k">${E(r.feature || "The home")}</div><div class="facts">${facts}</div>${r.facts_source ? `<div class="factsrc">From public records. Something off? Let Michael know.</div>` : ""}</div>` : "";
+
+  /* verdict cards (full) or what the walkthrough covers (quick) */
+  const chip = v => {
+    const t = (v || "").toLowerCase();
+    const cls = t.includes("big") ? "big" : t.includes("work") ? "work" : t.includes("target") ? "ok" : "na";
+    return `<span class="chip ${cls}">${E(v || "Not enough data")}</span>`;
+  };
+  const card = (n, title, v, note) => `<div class="card"><span class="n">${n}</span><h3>${title}</h3>${chip(v)}<p>${E(note || "We'll go through this one together.")}</p></div>`;
+  const cover = (n, title, text) => `<div class="card"><span class="n">${n}</span><h3>${title}</h3><p class="cov">${text}</p></div>`;
+  const three = full
+    ? `<div class="s-head"><div class="kicker">What buyers saw</div><h2>The three things that sell a home</h2><p>Price, product and marketing. Here's how each one looked from a buyer's side.</p></div>
+       <div class="cards">${card("01", "Price", r.price_verdict, r.price_note)}${card("02", "Product", r.product_verdict, r.product_note)}${card("03", "Marketing", r.marketing_verdict, r.marketing_note)}</div>`
+    : `<div class="s-head"><div class="kicker">Your free second look</div><h2>The three things that sell a home</h2><p>Price, product and marketing. In 15 minutes, I'll show you how each one looks from a buyer's side.</p></div>
+       <div class="cards">
+         ${cover("01", "Price", fsbo ? "Where your asking price sits against the homes that actually sold nearby, by price per square foot." : "Where your price sat against the homes that actually sold nearby, by price per square foot.")}
+         ${cover("02", "Product", fsbo ? "What buyers see first online: the photos, the condition and the features that stand out." : "What buyers saw first: the photos, the condition and the features that made the cut.")}
+         ${cover("03", "Marketing", fsbo ? "How many buyers it's reaching, and what would put it in front of more of them." : "How many buyers it reached, and what made it easy or hard to see.")}
+       </div>`;
+
+  /* price chart: sold range band, middle line, this home's markers */
+  let chart = "";
+  const lo = S.num(r.comps_ppsf_low), hi = S.num(r.comps_ppsf_high), md = S.num(r.comps_ppsf_mid);
+  if (lo && hi && launchPpsf) {
+    const pts = [lo, hi, launchPpsf].concat(lastPpsf ? [lastPpsf] : []);
+    const min = Math.min(...pts), max = Math.max(...pts), pad = (max - min) * 0.12 || 10;
+    const a = min - pad, b = max + pad, x = v => ((v - a) / (b - a) * 100).toFixed(2) + "%";
+    const pinLaunch = `<div class="pin up" style="left:${x(launchPpsf)}"><i></i><div class="lab"><b>${S.perFt(launchPpsf)}</b>${fsbo ? "asking price" : "at launch"}</div></div>`;
+    const showLast = !fsbo && lastPpsf && Math.abs(lastPpsf - launchPpsf) > 0.5;
+    const pinLast = showLast ? `<div class="pin dn" style="left:${x(lastPpsf)}"><i style="background:#fff"></i><div class="lab"><b>${S.perFt(lastPpsf)}</b>final price</div></div>` : "";
+    const bandMid = (lo + hi) / 2;
+    const bandLab = showLast && Math.abs(x(bandMid).replace("%", "") - x(lastPpsf).replace("%", "")) < 22
+      ? `<div class="band-lab" style="top:-6px;left:${x(bandMid)}">Where nearby homes sold</div>`
+      : `<div class="band-lab" style="left:${x(bandMid)}">Where nearby homes sold<br>${S.perFt(lo)} to ${S.perFt(hi)}</div>`;
+    chart = `<div class="track"><div class="rail"></div><div class="band" style="left:${x(lo)};width:calc(${x(hi)} - ${x(lo)})"></div>${md ? `<div class="mid" style="left:${x(md)}"></div>` : ""}${bandLab}${pinLaunch}${pinLast}</div>`;
+  }
+  const legend = [
+    [S.perFt(r.comps_ppsf_mid), "middle price per sq ft of the nearby sales"],
+    [r.comps_dom_mid ? r.comps_dom_mid + " days" : "", "middle time on the market for those sales"],
+    [r.comps_sale_to_list_mid ? (/%$/.test(r.comps_sale_to_list_mid) ? r.comps_sale_to_list_mid : r.comps_sale_to_list_mid + "%") : "", "middle sale price compared with list price"]
+  ].filter(([v]) => v).map(([v, l]) => `<div><b>${E(v)}</b><span>${l}</span></div>`).join("");
+
+  const plans = [r.plan_1, r.plan_2, r.plan_3, r.plan_4].filter(Boolean).map(p => `<div class="step"><p>${E(p)}</p></div>`).join("");
+
+  const lede = full
+    ? (fsbo ? "You're selling it yourself, and that's a real option. Here's how your home stacks up against what's actually selling nearby, in plain words."
+            : "Your home came off the market without selling. That's frustrating, and it usually has a fixable reason. Here's what the numbers show, in plain words.")
+    : (fsbo ? "You're selling it yourself, and that's a real option. I'd like to show you how your home stacks up against what's actually selling nearby."
+            : "Your home came off the market without selling. That's frustrating, and it usually has a fixable reason. I'd like to show you what the numbers say.");
+
+  app.className = "";
+  app.innerHTML = `
+  ${window.SL_DEMO ? `<div class="sample">PREVIEW: FICTIONAL HOME, NOTHING IS LIVE</div>` : ""}
+  ${bar()}
+  <section class="hero"><div class="wrap">
+    <div class="hero-grid${heroSide ? "" : " solo"}">
+      <div>
+        <div class="eyebrow">A second look, prepared for the owner of</div>
+        <h1>${E(r.street)}</h1>
+        <div class="city">${E(r.city_zip || "")}</div>
+        <p class="lede">${lede}</p>
+        <div class="ctas"><a class="btn btn-gold" href="#walkthrough">Get the 15-minute walkthrough</a><a class="btn btn-line" href="#three">${full ? "See what buyers saw" : "What we'll cover"}</a></div>
+      </div>
+      ${heroSide}
+    </div>
+    ${stats.length ? `<div class="stats">${stats.join("")}</div>` : `<div class="hero-pad"></div>`}
+  </div></section>
+
+  <section class="s" id="three"><div class="wrap">${three}</div></section>
+
+  ${full && (chart || legend) ? `<section class="s" style="padding-top:0"><div class="wrap">
+    <div class="s-head"><div class="kicker">Price per square foot</div><h2>Where the price sat</h2><p>${r.comps_count ? `Compared with the ${E(r.comps_count)} homes that sold nearby${r.comps_window ? `, ${E(r.comps_window)}` : ""}.` : ""}</p></div>
+    <div class="pricebox">${chart}${legend ? `<div class="legend">${legend}</div>` : ""}
+      ${r.source_line ? `<div class="src">Source: ${E(r.source_line)} An opinion of the market from these sales, not an appraisal.</div>` : ""}</div>
+  </div></section>` : ""}
+
+  ${full && plans ? `<section class="s" style="padding-top:0"><div class="wrap">
+    <div class="s-head"><div class="kicker">The plan</div><h2>${fsbo ? "What would help it sell" : "What a fresh start would change"}</h2></div>
+    <div class="plan">${plans}</div>
+    <p class="note">These are options to talk through together, not promises of a price or a date.</p>
+  </div></section>` : ""}
+
+  <section class="s who"><div class="wrap who-grid">
+    <img src="assets/michael.jpg" alt="Michael Karabatsos">
+    <div><div class="kicker" style="color:var(--gold)">Who put this together</div>
+      <h2>Hi, I'm Michael.</h2>
+      <p>I'm a REALTOR® with PAK Home Realty. I put this page together so you can see your home the way buyers do, with real numbers and no pressure. If it's useful, I'd love to walk you through the rest.</p>
+      <div class="ctas">${tel}</div>
+    </div>
+  </div></section>
+
+  <section class="s" id="walkthrough"><div class="wrap formbox">
+    <div class="s-head" style="margin:0"><div class="kicker">Free, 15 minutes</div><h2>Want the full walkthrough?</h2>
+      <p>We'll go through your home line by line, on the phone or at your kitchen table.</p>
+      <ul class="bullets"><li>How your price compares with each nearby sale</li><li>What buyers ${fsbo ? "see" : "saw"} first, and what to change</li><li>Your options, including waiting</li></ul>
+    </div>
+    <form id="lead" novalidate>
+      <input class="hp" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label for="f-name">Your name</label><input id="f-name" type="text" name="name" autocomplete="name" required>
+      <div class="two"><div><label for="f-phone">Phone</label><input id="f-phone" type="tel" name="phone" autocomplete="tel" required></div>
+      <div><label for="f-email">Email (optional)</label><input id="f-email" type="email" name="email" autocomplete="email"></div></div>
+      <label for="f-time">Best time to talk</label>
+      <select id="f-time" name="best_time"><option>Morning</option><option>Afternoon</option><option>Evening</option><option>Weekend</option></select>
+      <label class="consent"><input type="checkbox" name="consent" required> <span>I agree to be contacted by Michael Karabatsos PLLC by phone and email about my request. You can opt out at any time. <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="/terms" target="_blank" rel="noopener">Terms</a></span></label>
+      ${window.SL_DEMO ? "" : `<div class="cf-turnstile" data-sitekey="${E(C.TURNSTILE_SITEKEY)}" data-appearance="interaction-only" data-theme="light" data-size="flexible"></div>`}
+      <button class="btn btn-gold" type="submit" id="f-submit">Book my 15 minutes</button>
+      <div class="msg" id="msg" role="status"></div>
+    </form>
+  </div></section>
+
+  <footer><div class="wrap">
+    <div class="row"><img src="assets/logo-dark.png" alt="Arizona Signature Homes"><img src="assets/pak.png" alt="PAK Home Realty"></div>
+    <p>Prepared privately for the owner of this home. This page is not an advertisement of the property. If your home is currently listed with another broker, please disregard it; it is not a solicitation of that listing.${full ? " Price comparisons are an opinion of the market from the sales listed, not an appraisal." : ""}${r.facts_source ? " Home facts come from public records and may not be exact." : ""}${r.status_checked ? ` Listing status checked ${E(r.status_checked)}.` : ""}</p>
+    <p style="margin-top:10px">Michael Karabatsos, REALTOR® | Arizona Signature Homes | PAK Home Realty | Equal Housing Opportunity</p>
+  </div></footer>`;
+
+  /* in-page links scroll without changing the address */
+  app.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener("click", e => {
+    const t = document.querySelector(a.getAttribute("href"));
+    if (t) { e.preventDefault(); t.scrollIntoView({ behavior: "smooth" }); }
+  }));
+
+  if (!window.SL_DEMO) {
+    const ts = document.createElement("script");
+    ts.src = "https://challenges.cloudflare.com/turnstile/v0/api.js"; ts.async = true; ts.defer = true;
+    document.head.appendChild(ts);
+  }
+
+  /* Turnstile drops its token into a hidden field in the form, usually a second after load. */
+  const form = document.getElementById("lead"), msg = document.getElementById("msg"), btn = document.getElementById("f-submit");
+  const token = () => { const el = form.querySelector('[name="cf-turnstile-response"]'); return el ? el.value : ""; };
+  const waitToken = ms => new Promise(res => { const t0 = Date.now(); (function poll() { const v = token(); if (v || Date.now() - t0 > ms) return res(v); setTimeout(poll, 250); })(); });
+  const fail = () => { msg.style.color = "#b3261e"; msg.textContent = `That didn't go through. Please call or text Michael at ${C.PHONE_DISPLAY}.`; };
+
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    msg.style.display = "block";
+    if (form.company.value) return;
+    if (!form.name.value.trim() || form.phone.value.replace(/\D/g, "").length < 10 || !form.consent.checked) {
+      msg.style.color = "#b3261e"; msg.textContent = "Please add your name and phone number, and tick the box so Michael can reach you."; return;
+    }
+    if (form.email.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.value.trim())) {
+      msg.style.color = "#b3261e"; msg.textContent = "Please check the email address, or leave it blank."; return;
+    }
+    btn.disabled = true; btn.textContent = "Sending"; msg.style.color = "#5d5f63"; msg.textContent = "";
+    const tok = window.SL_DEMO ? "demo" : await waitToken(6000);
+    const res = await S.api("lead", { body: {
+      name: form.name.value.trim(), phone: form.phone.value.trim(), email: form.email.value.trim(),
+      best_time: form.best_time.value, consent: true, company: form.company.value,
+      popby_code: r.code, pageUrl: location.href, "cf-turnstile-response": tok } });
+    btn.disabled = false; btn.textContent = "Book my 15 minutes";
+    if (res.preview) { msg.style.color = "#5d5f63"; msg.textContent = "Preview only: nothing was sent."; return; }
+    if (res.ok) {
+      form.querySelectorAll("input,select,button").forEach(el => el.disabled = true);
+      msg.style.color = "#1d6b3a"; msg.textContent = "Got it, thank you. Michael will reach out to set up your walkthrough.";
+      return;
+    }
+    if (window.turnstile) { try { window.turnstile.reset(form.querySelector(".cf-turnstile")); } catch (err) {} }
+    fail();
+  });
+})();
+</script>
+</body>
+</html>

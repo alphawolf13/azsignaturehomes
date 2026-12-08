@@ -32,6 +32,21 @@
           "value": "geolocation=(), microphone=(), camera=()"
         }
       ]
+    },
+    {
+      "source": "/second-look/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/second-look/:code([A-HJ-NP-Z2-9]{6})",
+      "destination": "/second-look/home.html"
     }
   ]
 }

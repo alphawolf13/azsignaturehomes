@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Door hangers | A Second Look</title>
+<link rel="stylesheet" href="fonts.css">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>
+@page{size:8.5in 11in;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Supreme",Arial,sans-serif;color:#0b0b0b;background:#8a8a8a;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.tools{font-family:Arial,sans-serif;background:#0b0b0b;color:#fff;padding:14px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-size:14px}
+.tools b{color:#D9B641}
+.tools button{background:#D9B641;border:none;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:14px}
+.sheet{width:8.5in;height:11in;background:#fff;margin:18px auto;display:grid;grid-template-columns:1fr 1fr;position:relative;overflow:hidden;page-break-after:always;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.sheet:last-child{page-break-after:auto}
+.sheet:after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px dashed #b5b5b5}
+.hg{position:relative;height:11in;padding:0 .32in .3in;display:flex;flex-direction:column;align-items:center;text-align:center}
+.hole{margin-top:.38in;width:1.3in;height:1.3in;border:1px dashed #b5b5b5;border-radius:50%;position:relative;flex:none}
+.hole:after{content:"";position:absolute;left:50%;top:1.3in;height:.42in;border-left:1px dashed #b5b5b5}
+.cut{position:absolute;top:.12in;left:0;right:0;font:8px Arial,sans-serif;color:#9a9a9a;letter-spacing:.08em}
+.logo{height:.62in;width:auto;margin-top:.42in}
+.k{font-size:10.5pt;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#AF8428;margin-top:.22in}
+.street{font-family:"Bespoke Slab",Georgia,serif;font-weight:800;font-size:25pt;line-height:1.02;margin-top:.06in;letter-spacing:-.01em}
+.line{font-size:12pt;line-height:1.38;margin-top:.14in;max-width:3.3in}
+.qr{margin-top:.24in;width:2.25in;height:2.25in;padding:.09in;border:2.5px solid #0b0b0b;border-radius:.12in;background:#fff;position:relative}
+.qr svg,.qr img{width:100%;height:100%;display:block}
+.qr .smp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-18deg);background:#b3261e;color:#fff;font:700 10pt Arial,sans-serif;padding:3px 8px;letter-spacing:.08em}
+.scan{font-weight:700;font-size:12.5pt;margin-top:.12in}
+.call{font-size:11pt;margin-top:.04in}
+.call b{font-family:"Bespoke Slab",Georgia,serif;font-size:14pt}
+.note{margin-top:.28in;width:3.25in;border:1.5px solid #0b0b0b;border-radius:.08in;padding:.08in .14in .06in;text-align:left;position:relative;flex:none}
+.note .t{font-size:8.5pt;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#AF8428}
+.note .ln{height:.3in;border-bottom:1px solid #cfcfcf}
+.foot{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:.06in}
+.foot img{height:.36in;width:auto}
+.foot p{font-size:6.6pt;line-height:1.35;color:#555;max-width:3.4in}
+.gold{position:absolute;left:0;right:0;bottom:0;height:.14in;background:#D9B641}
+.empty{font:16px Arial,sans-serif;color:#fff;text-align:center;padding:60px}
+@media print{body{background:#fff}.tools{display:none}.sheet{margin:0;box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="tools"><span><b>A Second Look: door hangers.</b> Two per letter page. Cut down the dotted middle line, punch the circle, slit the short line.</span><span id="count"></span><button onclick="window.print()">Print</button></div>
+<div id="out"></div>
+<script src="sl.js"></script>
+<script>
+(async function () {
+  const C = window.SL_CONFIG, S = window.SL, E = S.esc, out = document.getElementById("out");
+  const codes = (new URLSearchParams(location.search).get("c") || "").toUpperCase().split(/[\s,]+/).filter(Boolean).slice(0, 60);
+  if (!codes.length) { out.innerHTML = '<p class="empty">No houses picked. Open the builder, tick the houses, and press Print door hangers.</p>'; return; }
+  const got = await Promise.all(codes.map(c => S.api("get", { query: "?c=" + encodeURIComponent(c) })));
+  const rows = got.filter(g => g.ok).map(g => g.record);
+  if (!rows.length) { out.innerHTML = '<p class="empty">None of those houses has a page that is on. Check them in the builder.</p>'; return; }
+  const skipped = codes.length - rows.length;
+  document.getElementById("count").textContent = rows.length + (rows.length === 1 ? " hanger" : " hangers") + (skipped ? ` (${skipped} skipped: page off or not found)` : "");
+  if (location.origin !== C.PUBLIC_ORIGIN && !window.SL_DEMO) document.getElementById("count").textContent += ". Test copy: the QR codes point to the live site.";
+
+  const qrSvg = url => {
+    if (typeof qrcode !== "function") return '<div style="font:12px Arial;padding-top:40%">QR library did not load</div>';
+    const q = qrcode(0, "M"); q.addData(url); q.make();
+    return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  };
+  const hanger = r => {
+    const fsbo = (r.type || "").toLowerCase() === "fsbo";
+    const street = r.street || "";
+    const full = !!(r.price_verdict || r.product_verdict || r.marketing_verdict);
+    return `<div class="hg">
+      <div class="cut">CUT HERE AND PUNCH</div>
+      <div class="hole"></div>
+      <img class="logo" src="assets/logo-light.png" alt="Arizona Signature Homes">
+      <div class="k">${fsbo ? "For the owner of" : "A second look at"}</div>
+      <div class="street" style="font-size:${street.length > 19 ? (street.length > 24 ? 18 : 21) : 25}pt">${E(street)}</div>
+      <div class="line">${fsbo
+        ? (full ? "Selling it yourself? I pulled what's actually selling nearby so you can see where your home stands."
+                : "Selling it yourself? I can show you what's actually selling nearby, and where your home stands.")
+        : (full ? "Your listing ended without a sale. I looked into why, and what would change it."
+                : "Your listing ended without a sale. I'd like to show you why, and what would change it.")}</div>
+      <div class="qr">${qrSvg(S.pageUrl(r.code))}${window.SL_DEMO ? '<span class="smp">SAMPLE</span>' : ""}</div>
+      <div class="scan">Scan to see your home's numbers</div>
+      <div class="call">or call or text Michael <b>${E(C.PHONE_DISPLAY)}</b></div>
+      <div class="note"><div class="t">A note from Michael</div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div></div>
+      <div class="foot"><img src="assets/pak-light.png" alt="PAK Home Realty">
+        <p>Michael Karabatsos, REALTOR® | Arizona Signature Homes | PAK Home Realty | Equal Housing Opportunity. If your home is currently listed with another broker, please disregard this. It is not a solicitation of that listing.</p></div>
+      <div class="gold"></div>
+    </div>`;
+  };
+  let html = "";
+  for (let i = 0; i < rows.length; i += 2) html += `<div class="sheet">${hanger(rows[i])}${rows[i + 1] ? hanger(rows[i + 1]) : "<div></div>"}</div>`;
+  out.innerHTML = html;
+})();
+</script>
+</body>
+</html>

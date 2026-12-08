@@ -1,0 +1,166 @@
+/* A Second Look: shared helpers for the /api/second-look/* functions.
+   Files that start with "_" are not turned into endpoints by Vercel.
+
+   Vercel environment variables (all set by Kris in the Vercel dashboard, never in this repo):
+     BUILDER_PASSWORD           the password Michael types on /second-look/build
+     RENTCAST_API_KEY           public-record property data (lookup.js)
+     BLOB_READ_WRITE_TOKEN      added automatically when a Blob store is connected to the project
+     TURNSTILE_SECRET           already set for /api/lead; reused by second-look/lead.js
+     GHL_SECOND_LOOK_WEBHOOK    inbound webhook of the GHL workflow for these leads
+
+   Storage: one JSON file per house in Vercel Blob at second-look/records/<CODE>-<random>.json.
+   Every save writes a new file and removes the older ones, so a page never shows a stale copy.
+   Records hold property facts only. Never an owner's name, phone or email.
+   For local tests, SL_STORE_DIR points the same functions at a folder instead of Blob. */
+
+const crypto = require("crypto");
+const fs = require("fs");
+const path = require("path");
+
+const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; /* no O, 0, I, 1 */
+const CODE_RE = /^[A-HJ-NP-Z2-9]{6}$/;
+const REC_PREFIX = "second-look/records/";
+const PHOTO_PREFIX = "second-look/photos/";
+
+/* Every field a record may hold. Matches the Listing Audit "pop-by row" columns,
+   plus the fields the builder adds. Anything else sent in is dropped. */
+const ROW_COLUMNS = ["code", "show", "type", "street", "city_zip", "beds", "baths", "sqft",
+  "year_built", "lot", "feature", "list_date", "off_market_date", "days_on_market", "showings",
+  "original_price", "last_price", "price_changes", "photo_count", "comps_count", "comps_window",
+  "comps_ppsf_low", "comps_ppsf_mid", "comps_ppsf_high", "comps_dom_mid", "comps_sale_to_list_mid",
+  "price_verdict", "price_note", "product_verdict", "product_note", "marketing_verdict",
+  "marketing_note", "plan_1", "plan_2", "plan_3", "plan_4", "source_line", "photo_url",
+  "status_checked"];
+const EXTRA = ["facts_source", "property_type", "created", "updated"];
+const FIELDS = ROW_COLUMNS.concat(EXTRA);
+const LONG = { price_note: 600, product_note: 600, marketing_note: 600, source_line: 400, photo_url: 500 };
+
+function clean(v, max) {
+  return String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max || 200);
+}
+
+function newCode() {
+  const b = crypto.randomBytes(6);
+  let s = "";
+  for (let i = 0; i < 6; i++) s += CODE_CHARS[b[i] % CODE_CHARS.length];
+  return s;
+}
+
+function body(req) {
+  if (typeof req.body === "string") { try { return JSON.parse(req.body); } catch (e) { return {}; } }
+  return req.body || {};
+}
+
+/* Builder password. Compared as hashes so the check takes the same time whatever is typed.
+   A wrong password waits a moment before answering, which slows down guessing. */
+async function authed(req, res) {
+  const want = process.env.BUILDER_PASSWORD;
+  if (!want) { res.status(500).json({ ok: false, error: "not-configured" }); return false; }
+  const got = String(req.headers["x-builder-key"] || "");
+  const h = s => crypto.createHash("sha256").update(s).digest();
+  if (got && crypto.timingSafeEqual(h(got), h(want))) return true;
+  await new Promise(r => setTimeout(r, 700));
+  res.status(401).json({ ok: false, error: "wrong-password" });
+  return false;
+}
+
+function onlyMethod(req, res, method) {
+  if (req.method === method) return true;
+  res.setHeader("Allow", method);
+  res.status(405).json({ ok: false });
+  return false;
+}
+
+function sanitize(input) {
+  const out = {};
+  FIELDS.forEach(k => { if (input[k] != null && input[k] !== "") out[k] = clean(input[k], LONG[k] || 200); });
+  if (out.type) out.type = /fsbo/i.test(out.type) ? "fsbo" : "expired";
+  if (out.show) out.show = /^(no|n|off|false|0)$/i.test(out.show) ? "no" : "yes";
+  if (out.photo_url && !/^https:\/\//i.test(out.photo_url)) delete out.photo_url;
+  return out;
+}
+
+/* ---------- storage: Vercel Blob in production, a local folder in tests ---------- */
+
+function localDir() { return process.env.SL_STORE_DIR || ""; }
+function blob() { return require("@vercel/blob"); }
+
+async function listRecordBlobs(prefix) {
+  if (localDir()) {
+    const dir = path.join(localDir(), "records");
+    if (!fs.existsSync(dir)) return [];
+    return fs.readdirSync(dir).filter(f => (REC_PREFIX + f).startsWith(prefix)).map(f => {
+      const p = path.join(dir, f);
+      return { pathname: REC_PREFIX + f, url: "file:" + p, uploadedAt: fs.statSync(p).mtime, file: p };
+    });
+  }
+  const { list } = blob();
+  const all = [];
+  let cursor;
+  do {
+    const r = await list({ prefix, cursor, limit: 1000 });
+    all.push(...r.blobs);
+    cursor = r.hasMore ? r.cursor : undefined;
+  } while (cursor);
+  return all;
+}
+
+async function readBlob(b) {
+  if (b.file) return JSON.parse(fs.readFileSync(b.file, "utf8"));
+  const r = await fetch(b.url, { cache: "no-store" });
+  if (!r.ok) throw new Error("read " + r.status);
+  return r.json();
+}
+
+const codeOf = pathname => pathname.slice(REC_PREFIX.length, REC_PREFIX.length + 6);
+const newest = (a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt);
+
+async function getRecord(code) {
+  if (!CODE_RE.test(code)) return null;
+  const blobs = (await listRecordBlobs(REC_PREFIX + code + "-")).sort(newest);
+  return blobs.length ? readBlob(blobs[0]) : null;
+}
+
+async function listRecords() {
+  const latest = {};
+  (await listRecordBlobs(REC_PREFIX)).sort(newest).forEach(b => {
+    const c = codeOf(b.pathname);
+    if (!latest[c]) latest[c] = b;
+  });
+  const recs = await Promise.all(Object.values(latest).map(b => readBlob(b).catch(() => null)));
+  return recs.filter(Boolean).sort((a, b) => String(b.created || "").localeCompare(String(a.created || "")));
+}
+
+async function putRecord(rec) {
+  const json = JSON.stringify(rec);
+  const rand = crypto.randomBytes(4).toString("hex");
+  const name = REC_PREFIX + rec.code + "-" + rand + ".json";
+  const older = await listRecordBlobs(REC_PREFIX + rec.code + "-");
+  if (localDir()) {
+    const dir = path.join(localDir(), "records");
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, rec.code + "-" + rand + ".json"), json);
+    older.forEach(b => fs.unlinkSync(b.file));
+    return;
+  }
+  const { put, del } = blob();
+  await put(name, json, { access: "public", contentType: "application/json", addRandomSuffix: false, cacheControlMaxAge: 60 });
+  if (older.length) await del(older.map(b => b.url));
+}
+
+async function putPhoto(code, buf, type) {
+  const ext = type === "image/png" ? "png" : type === "image/webp" ? "webp" : "jpg";
+  const name = PHOTO_PREFIX + code + "-" + crypto.randomBytes(4).toString("hex") + "." + ext;
+  if (localDir()) {
+    const dir = path.join(localDir(), "photos");
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, path.basename(name)), buf);
+    return "https://local.test/" + name;
+  }
+  const { put } = blob();
+  const r = await put(name, buf, { access: "public", contentType: type, addRandomSuffix: false });
+  return r.url;
+}
+
+module.exports = { clean, newCode, body, authed, onlyMethod, sanitize, getRecord, listRecords,
+  putRecord, putPhoto, CODE_RE, ROW_COLUMNS, FIELDS };

@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "azsignaturehomes.com. Static site plus /api functions. @vercel/blob stores the A Second Look house pages.",
+  "dependencies": {
+    "@vercel/blob": "^2.9.0"
+  }
+}
