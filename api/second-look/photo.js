@@ -1,4 +1,4 @@
-/* A Second Look: Michael's own street photo for a house page.
+/* A Second Look: one of Michael's own photos for a house page (up to 8 per house, the first is the cover).
    POST { code: "K7QM3X", image: "data:image/jpeg;base64,..." }   header x-builder-key
    The builder shrinks the photo on his phone first (about 1600 px wide), so it stays well under
    Vercel's 4.5 MB request limit. Answers with the photo's web address. */
@@ -24,7 +24,11 @@ module.exports = async function handler(req, res) {
   try {
     const rec = await L.getRecord(code);
     if (!rec) return res.status(404).json({ ok: false, error: "not-found" });
-    rec.photo_url = await L.putPhoto(code, buf, m[1]);
+    const list = L.photoList(rec.photos, rec.photo_url);
+    if (list.length >= L.MAX_PHOTOS) return res.status(400).json({ ok: false, error: "too-many" });
+    list.push(await L.putPhoto(code, buf, m[1]));
+    rec.photos = list.join(" ");
+    rec.photo_url = list[0];
     rec.updated = new Date().toISOString();
     await L.putRecord(rec);
     return res.status(200).json({ ok: true, record: rec });

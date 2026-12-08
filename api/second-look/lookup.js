@@ -53,5 +53,10 @@ module.exports = async function handler(req, res) {
     property_type: L.clean(p.propertyType, 40),
     facts_source: "Public records"
   };
+  /* Where the home sits, for the map and Street View on its page. */
+  if (isFinite(p.latitude) && isFinite(p.longitude) && p.latitude && p.longitude) {
+    facts.lat = Number(p.latitude).toFixed(6);
+    facts.lng = Number(p.longitude).toFixed(6);
+  }
   return res.status(200).json({ ok: true, found: true, facts: facts });
 };

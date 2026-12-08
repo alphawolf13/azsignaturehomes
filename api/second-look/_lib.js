@@ -7,6 +7,9 @@
      BLOB_READ_WRITE_TOKEN      added automatically when a Blob store is connected to the project
      TURNSTILE_SECRET           already set for /api/lead; reused by second-look/lead.js
      GHL_SECOND_LOOK_WEBHOOK    inbound webhook of the GHL workflow for these leads
+     GOOGLE_MAPS_EMBED_KEY      optional: Google Maps Embed key, locked to the site's addresses in Google Cloud.
+                                Shows Street View and satellite on the house page. Without it the page uses
+                                an OpenStreetMap map plus links that open Google Maps.
 
    Storage: one JSON file per house in Vercel Blob at second-look/records/<CODE>-<random>.json.
    Every save writes a new file and removes the older ones, so a page never shows a stale copy.
@@ -31,9 +34,13 @@ const ROW_COLUMNS = ["code", "show", "type", "street", "city_zip", "beds", "bath
   "price_verdict", "price_note", "product_verdict", "product_note", "marketing_verdict",
   "marketing_note", "plan_1", "plan_2", "plan_3", "plan_4", "source_line", "photo_url",
   "status_checked"];
-const EXTRA = ["facts_source", "property_type", "created", "updated"];
+/* photos: up to 8 of Michael's own photo addresses, separated by spaces, cover first (photo_url = the cover).
+   lat, lng: where the home is, from the public record, for the map and Street View. */
+const EXTRA = ["facts_source", "property_type", "photos", "lat", "lng", "created", "updated"];
+const PUBLIC_EXTRA = ["facts_source", "property_type", "photos", "lat", "lng"];
+const MAX_PHOTOS = 8;
 const FIELDS = ROW_COLUMNS.concat(EXTRA);
-const LONG = { price_note: 600, product_note: 600, marketing_note: 600, source_line: 400, photo_url: 500 };
+const LONG = { price_note: 600, product_note: 600, marketing_note: 600, source_line: 400, photo_url: 500, photos: 4200 };
 
 function clean(v, max) {
   return String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max || 200);
@@ -77,7 +84,21 @@ function sanitize(input) {
   if (out.type) out.type = /fsbo/i.test(out.type) ? "fsbo" : "expired";
   if (out.show) out.show = /^(no|n|off|false|0)$/i.test(out.show) ? "no" : "yes";
   if (out.photo_url && !/^https:\/\//i.test(out.photo_url)) delete out.photo_url;
+  const photos = photoList(out.photos);
+  if (photos.length) { out.photos = photos.join(" "); out.photo_url = photos[0]; }
+  else { delete out.photos; if (input.photos != null) delete out.photo_url; }
+  ["lat", "lng"].forEach(k => {
+    const n = Number(out[k]), lim = k === "lat" ? 90 : 180;
+    if (out[k] && isFinite(n) && Math.abs(n) <= lim && n !== 0) out[k] = n.toFixed(6); else delete out[k];
+  });
   return out;
+}
+
+/* The photo addresses in a record, cover first. Older records only had photo_url. */
+function photoList(v, cover) {
+  const list = String(v || "").split(/\s+/).filter(u => /^https:\/\/\S+$/i.test(u) && u.length <= 500);
+  if (!list.length && cover && /^https:\/\//i.test(cover)) list.push(cover);
+  return list.filter((u, i) => list.indexOf(u) === i).slice(0, MAX_PHOTOS);
 }
 
 /* ---------- storage: Vercel Blob in production, a local folder in tests ---------- */
@@ -162,5 +183,17 @@ async function putPhoto(code, buf, type) {
   return r.url;
 }
 
-module.exports = { clean, newCode, body, authed, onlyMethod, sanitize, getRecord, listRecords,
-  putRecord, putPhoto, CODE_RE, ROW_COLUMNS, FIELDS };
+/* Removes photos Michael took off a page. Only files in this tool's own photo folder. */
+async function delPhotos(urls) {
+  const mine = (urls || []).filter(u => u.indexOf("/" + PHOTO_PREFIX) !== -1);
+  if (!mine.length) return;
+  if (localDir()) {
+    mine.forEach(u => { const f = path.join(localDir(), "photos", path.basename(u)); if (fs.existsSync(f)) fs.unlinkSync(f); });
+    return;
+  }
+  const { del } = blob();
+  await del(mine);
+}
+
+module.exports = { delPhotos, clean, newCode, body, authed, onlyMethod, sanitize, photoList, getRecord, listRecords,
+  putRecord, putPhoto, CODE_RE, ROW_COLUMNS, FIELDS, PUBLIC_EXTRA, MAX_PHOTOS };

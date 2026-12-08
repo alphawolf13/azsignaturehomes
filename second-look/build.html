@@ -48,9 +48,15 @@ input:focus,textarea:focus{outline:none;border-color:var(--gold-dk)}
 details{border:1px dashed var(--line);border-radius:12px;padding:12px 14px;margin-bottom:16px}
 details summary{font-weight:700;cursor:pointer;font-size:15px}
 details[open] summary{margin-bottom:10px}
-.thumb{display:flex;gap:12px;align-items:center;margin-top:10px}
-.thumb img{width:110px;height:76px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
-.thumb button{background:none;border:none;color:var(--red);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:10px}
+.ph{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#eee;aspect-ratio:4/3}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .x{position:absolute;top:5px;right:5px;width:30px;height:30px;border-radius:50%;border:none;background:#000000b3;color:#fff;font-size:17px;line-height:30px;cursor:pointer}
+.ph .tag{position:absolute;left:5px;bottom:5px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 7px;border-radius:6px;background:var(--gold);color:var(--ink)}
+.ph .tag.new{background:#fff;color:var(--ink)}
+.ph .cov{position:absolute;left:5px;bottom:5px;font:inherit;font-size:11px;font-weight:700;padding:4px 7px;border-radius:6px;border:none;background:#000000b3;color:#fff;cursor:pointer}
+.addph{display:inline-flex;align-items:center;gap:8px;border:1.5px dashed var(--ink);border-radius:10px;padding:11px 16px;font-weight:700;font-size:15px;cursor:pointer;background:#fff}
+.addph input{position:absolute;width:1px;height:1px;opacity:0}
 .audit-ok{background:#f3efe2;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
 .dupe{background:#fff6dc;border:1px solid #e8d38a;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:14px}
 /* done card */
@@ -139,10 +145,10 @@ details[open] summary{margin-bottom:10px}
       <div class="row"><label for="d-feature">One line about the home (optional)</label><input id="d-feature" type="text" maxlength="60" placeholder="Pool and mountain views"></div>
 
       <div class="row">
-        <label>Your own street photo (optional)</label>
-        <input id="d-photo" type="file" accept="image/*">
-        <div class="hint">Only a photo you took yourself. Never the old listing's photos.</div>
-        <div class="thumb" id="thumb" hidden><img id="thumbImg" alt=""><button type="button" id="photoRemove">Remove photo</button></div>
+        <label>Photos of the home (optional, up to 8)</label>
+        <label class="addph" id="addPh"><input id="d-photo" type="file" accept="image/*" multiple>+ Add photos</label>
+        <div class="hint">Only photos you took yourself, or the owner gave you. Never the old listing's photos. The first one is the cover. No photos? The page shows Street View of the home.</div>
+        <div class="thumbs" id="thumbs"></div>
       </div>
 
       <details id="auditBox">
@@ -201,7 +207,8 @@ details[open] summary{margin-bottom:10px}
 
   let houses = [];
   let rec = null;          /* the record being created or edited */
-  let photoData = "";      /* a new photo waiting to upload */
+  let photos = [];         /* photos already on the page (web addresses), cover first */
+  let pending = [];        /* new photos waiting to upload (shrunk, as data) */
   let startType = "expired";
   const selected = new Set();
 
@@ -248,7 +255,9 @@ details[open] summary{margin-bottom:10px}
   /* ---------- step 2: details ---------- */
   const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
   function openDetails(r, how) {
-    rec = r; photoData = "";
+    rec = r; pending = [];
+    photos = String(rec.photos || rec.photo_url || "").split(/\s+/).filter(Boolean);
+    rec._lookedUp = how === "found" ? norm(rec.street) : "";
     const editing = !!rec.code;
     $("dKicker").textContent = editing ? "Edit" : "Step 2 of 2";
     $("dTitle").textContent = editing ? rec.street : "Check the details";
@@ -265,7 +274,7 @@ details[open] summary{margin-bottom:10px}
     $("factsNote").textContent = how === "found" ? "Filled in from public records. Fix anything that's off."
       : how === "notfound" ? "No public record came back for that address. Type what you know, or leave it blank."
       : editing ? "" : "Type what you know, or leave it blank.";
-    $("d-photo").value = ""; drawThumb(rec.photo_url || "");
+    $("d-photo").value = ""; drawThumbs();
     $("d-row").value = ""; say("rowMsg", ""); drawAudit();
     $("auditBox").open = false;
     const dupe = !editing && houses.find(h => norm(h.street) === norm(rec.street) && norm(h.city_zip).slice(0, 6) === norm(rec.city_zip).slice(0, 6));
@@ -279,24 +288,48 @@ details[open] summary{margin-bottom:10px}
   function closeDetails() { rec = null; show("details", false); show("start", true); }
   $("cancelBtn").addEventListener("click", closeDetails);
 
-  function drawThumb(src) { show("thumb", !!src); $("thumbImg").src = src || ""; }
-  $("photoRemove").addEventListener("click", () => { photoData = ""; $("d-photo").value = ""; if (rec) rec.photo_url = ""; drawThumb(""); });
+  const MAX_PHOTOS = 8;
+  function drawThumbs() {
+    const on = photos.map((u, i) => `<div class="ph"><img src="${E(u)}" alt="Photo ${i + 1}">${i === 0 ? '<span class="tag">Cover</span>' : `<button type="button" class="cov" data-cover="${i}">Make cover</button>`}<button type="button" class="x" data-rm="${i}" aria-label="Remove photo ${i + 1}">&times;</button></div>`);
+    const nw = pending.map((d, i) => `<div class="ph"><img src="${d}" alt="New photo ${i + 1}"><span class="tag new">${!photos.length && i === 0 ? "Cover, new" : "New"}</span><button type="button" class="x" data-rmp="${i}" aria-label="Remove new photo ${i + 1}">&times;</button></div>`);
+    $("thumbs").innerHTML = on.concat(nw).join("");
+    show("addPh", photos.length + pending.length < MAX_PHOTOS);
+  }
+  $("thumbs").addEventListener("click", e => {
+    const d = e.target.dataset;
+    if (d.rm != null) photos.splice(+d.rm, 1);
+    else if (d.rmp != null) pending.splice(+d.rmp, 1);
+    else if (d.cover != null) photos.unshift(photos.splice(+d.cover, 1)[0]);
+    else return;
+    drawThumbs();
+  });
 
-  /* Shrink the photo on the phone before it uploads: 1600 px on the long side, JPEG. */
-  $("d-photo").addEventListener("change", () => {
-    const f = $("d-photo").files[0];
-    if (!f) return;
-    const url = URL.createObjectURL(f), img = new Image();
-    img.onload = () => {
-      const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
-      const c = document.createElement("canvas");
-      c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
-      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      photoData = c.toDataURL("image/jpeg", 0.82);
-      URL.revokeObjectURL(url); drawThumb(photoData);
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); $("d-photo").value = ""; say("saveMsg", "That photo couldn't be opened. Try a JPEG or PNG.", "err"); };
-    img.src = url;
+  /* Shrink each photo on the phone before it uploads: 1600 px on the long side, JPEG. */
+  function shrink(f) {
+    return new Promise(done => {
+      const url = URL.createObjectURL(f), img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url); done(c.toDataURL("image/jpeg", 0.82));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); done(""); };
+      img.src = url;
+    });
+  }
+  $("d-photo").addEventListener("change", async () => {
+    const files = [...$("d-photo").files];
+    $("d-photo").value = "";
+    let bad = 0, over = 0;
+    for (const f of files) {
+      if (photos.length + pending.length >= MAX_PHOTOS) { over++; continue; }
+      const d = await shrink(f);
+      if (d) pending.push(d); else bad++;
+    }
+    drawThumbs();
+    say("saveMsg", bad ? "One of those photos couldn't be opened. Try a JPEG or PNG." : over ? "That's the limit: 8 photos per house." : "", bad || over ? "err" : "");
   });
 
   /* The pop-by row: tab-separated, in the Listing Audit column order. */
@@ -341,17 +374,29 @@ details[open] summary{margin-bottom:10px}
     rec.year_built = $("d-year").value.trim(); rec.lot = $("d-lot").value.trim(); rec.feature = $("d-feature").value.trim();
     if (editing) rec.show = $("d-show").checked ? "yes" : "no";
     if (!rec.street) return say("saveMsg", "Add the street address.", "err");
+    /* The map spot came from the lookup. If the street was changed, it may be a different house. */
+    if (rec._lookedUp && norm(rec.street) !== rec._lookedUp) { delete rec.lat; delete rec.lng; }
     if (!editing && !$("d-status").checked) return say("saveMsg", "Tick the box once you've checked the home isn't listed with another agent.", "err");
     if ($("d-status").checked) rec.status_checked = today();
     $("saveBtn").disabled = true; say("saveMsg", editing ? "Saving..." : "Creating the page...", "info");
 
+    rec.photos = photos.join(" "); rec.photo_url = photos[0] || "";
     let r = await S.api("save", { auth: true, body: { record: rec } });
-    if (r.ok && photoData) {
-      say("saveMsg", "Uploading the photo...", "info");
-      const p = await S.api("photo", { auth: true, body: { code: r.record.code, image: photoData } });
-      if (p.ok) r = p; else say("saveMsg", "The page is saved, but the photo didn't upload. Edit the house to try again.", "err");
+    let failed = 0;
+    if (r.ok && pending.length) {
+      for (let i = 0; i < pending.length; i++) {
+        say("saveMsg", `Uploading photo ${i + 1} of ${pending.length}...`, "info");
+        const p = await S.api("photo", { auth: true, body: { code: r.record.code, image: pending[i] } });
+        if (p.ok) r = p; else failed++;
+      }
     }
     $("saveBtn").disabled = false;
+    if (r.ok && failed) {
+      const saved = r.record;
+      houses = [saved].concat(houses.filter(h => h.code !== saved.code)); drawList();
+      openDetails(Object.assign({}, saved), "edit");
+      return say("saveMsg", `The page is saved, but ${failed === 1 ? "one photo" : failed + " photos"} didn't upload. Add ${failed === 1 ? "it" : "them"} again and tap Save changes.`, "err");
+    }
     if (!r.ok) {
       if (r.status === 401) { S.setKey(""); location.reload(); return; }
       return say("saveMsg", "That didn't save. Check the connection and try again.", "err");

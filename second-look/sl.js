@@ -5,7 +5,12 @@ window.SL_CONFIG = {
   PHONE_DISPLAY: "602-833-5172",
   PHONE_TEL: "+16028335172",
   // Cloudflare Turnstile site key for azsignaturehomes.com (public by design; the secret stays in Vercel).
-  TURNSTILE_SITEKEY: "0x4AAAAAAFuH0Cb6k3l9vDFb"
+  TURNSTILE_SITEKEY: "0x4AAAAAAFuH0Cb6k3l9vDFb",
+  // "How I'd present your home" on every house page: Michael's own real marketing samples only
+  // (photos, video stills or 3D tours from his past listings, files in second-look/assets/).
+  // Up to 6, like { img: "assets/show-1.jpg", title: "Twilight photos", text: "One short line." }.
+  // Empty = the section is hidden.
+  SHOWCASE: []
 };
 
 window.SL = (function () {
