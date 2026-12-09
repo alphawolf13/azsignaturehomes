@@ -10,7 +10,25 @@ window.SL_CONFIG = {
   // (photos, video stills or 3D tours from his past listings, files in second-look/assets/).
   // Up to 6, like { img: "assets/show-1.jpg", title: "Twilight photos", text: "One short line." }.
   // Empty = the section is hidden.
-  SHOWCASE: []
+  SHOWCASE: [],
+  // "The market right now" panel. Update monthly from the Phoenix REALTORS Local Market Update
+  // (https://phoenix-public.stats.showingtime.com/docs/lmu/x/Phoenix), single-family. Empty items = hidden.
+  MARKET: {
+    title: "Buyers have more choice than a year ago",
+    where: "City of Phoenix, single-family homes, November 2026",
+    items: [
+      ["3,196", "homes for sale, up 18.2% from a year ago"],
+      ["4.0", "months of supply, up from 3.2"],
+      ["67 days", "typical time on the market until sale"],
+      ["97.9%", "of list price, what sellers got on average"]
+    ],
+    source: "Phoenix REALTORS Local Market Update, November 2026. ARMLS data, current as of December 3, 2026."
+  },
+  // Real Google reviews only, word for word, with the reviewer's name as shown on Google. Empty = hidden.
+  REVIEWS: [
+    { text: "Michael made the home buying process simple and stress-free. He was patient, always available, and truly cared about finding the right home for me. Highly recommend!", name: "Miranda" },
+    { text: "Patient, knowledgeable and a great guide in this homebuying journey.", name: "Joe Sanders" }
+  ]
 };
 
 window.SL = (function () {

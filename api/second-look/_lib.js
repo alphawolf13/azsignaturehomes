@@ -195,5 +195,30 @@ async function delPhotos(urls) {
   await del(mine);
 }
 
-module.exports = { delPhotos, clean, newCode, body, authed, onlyMethod, sanitize, photoList, getRecord, listRecords,
+
+/* Where the home is, from the free U.S. Census geocoder (no key). Used when a record has no lat/lng,
+   so every house page can show Street View. Returns { lat, lng } as 6-decimal strings, false when the address has no match, or null when the lookup failed. */
+const GEOCODER = "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress";
+async function geocode(address) {
+  address = String(address || "").trim();
+  if (address.length < 6) return null;
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 3500);
+  try {
+    const r = await fetch(GEOCODER + "?benchmark=Public_AR_Current&format=json&address=" + encodeURIComponent(address), { signal: ctl.signal });
+    if (!r.ok) return null;
+    const d = await r.json();
+    const m = d && d.result && d.result.addressMatches && d.result.addressMatches[0];
+    if (d && d.result && Array.isArray(d.result.addressMatches) && !m) return false;
+    const x = m && m.coordinates && Number(m.coordinates.x), y = m && m.coordinates && Number(m.coordinates.y);
+    if (!isFinite(x) || !isFinite(y) || !x || !y || Math.abs(y) > 90 || Math.abs(x) > 180) return null;
+    return { lat: y.toFixed(6), lng: x.toFixed(6) };
+  } catch (e) {
+    return null;
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+module.exports = { geocode, delPhotos, clean, newCode, body, authed, onlyMethod, sanitize, photoList, getRecord, listRecords,
   putRecord, putPhoto, CODE_RE, ROW_COLUMNS, FIELDS, PUBLIC_EXTRA, MAX_PHOTOS };

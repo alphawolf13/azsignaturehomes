@@ -19,6 +19,15 @@ module.exports = async function handler(req, res) {
   if (!rec) return res.status(404).json({ ok: false, error: "not-found" });
   if (rec.show === "no") return res.status(410).json({ ok: false, error: "gone" });
 
+  /* Older pages saved without a location: find it once, keep it, so Street View works. */
+  if ((!rec.lat || !rec.lng) && rec.street && !rec.geo_miss) {
+    const xy = await L.geocode([rec.street, rec.city_zip].filter(Boolean).join(", "));
+    if (xy || xy === false) {
+      if (xy) { rec.lat = xy.lat; rec.lng = xy.lng; } else { rec.geo_miss = new Date().toISOString().slice(0, 10); }
+      try { await L.putRecord(rec); } catch (e) { /* still show it this time */ }
+    }
+  }
+
   const out = {};
   L.ROW_COLUMNS.concat(L.PUBLIC_EXTRA).forEach(k => { if (rec[k]) out[k] = rec[k]; });
   /* The Maps Embed key is a browser key: Google only accepts it from the site's own addresses

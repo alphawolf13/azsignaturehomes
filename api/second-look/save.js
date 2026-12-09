@@ -42,6 +42,10 @@ module.exports = async function handler(req, res) {
       delete rec.photos; delete rec.photo_url;
     }
     if (!rec.street) return res.status(400).json({ ok: false, error: "street" });
+    if (!rec.lat || !rec.lng) {
+      const xy = await L.geocode([rec.street, rec.city_zip].filter(Boolean).join(", "));
+      if (xy) { rec.lat = xy.lat; rec.lng = xy.lng; }
+    }
     rec.type = rec.type || "expired";
     rec.show = rec.show || "yes";
     rec.updated = now;

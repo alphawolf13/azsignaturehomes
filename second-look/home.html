@@ -190,6 +190,83 @@ footer p{max-width:860px}
 .show figcaption{padding:16px 18px 18px}
 .show figcaption b{display:block;font-family:"Bespoke Slab",Georgia,serif;font-size:21px}
 .show figcaption span{color:var(--mute);font-size:15px}
+/* market right now */
+.mkt{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.mkt-grid{display:grid;grid-template-columns:repeat(4,1fr);border-top:3px solid var(--ink)}
+.mkt-grid div{padding:22px 18px 6px 0}
+.mkt-grid b{display:block;font-family:"Bespoke Slab",Georgia,serif;font-weight:800;font-size:clamp(30px,3.8vw,44px);line-height:1}
+.mkt-grid span{display:block;margin-top:8px;color:var(--mute);font-size:15px;max-width:220px}
+.mkt-why{margin-top:26px;font-size:18px;max-width:720px;font-weight:500}
+/* last time vs this time */
+.qs{display:grid;gap:14px;max-width:860px}
+.q{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.q h3{font-family:"Supreme",Arial,sans-serif;font-size:18px;font-weight:700;line-height:1.35;letter-spacing:0}
+.yn{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.yn button{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:8px 18px;border-radius:999px;border:1.5px solid var(--ink);background:#fff;cursor:pointer}
+.yn button[aria-pressed=true]{background:var(--ink);color:var(--gold)}
+.q .ans{display:none;margin-top:14px;border-left:4px solid var(--gold);padding:4px 0 4px 14px;font-size:16px}
+.q .ans b{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-dk);margin-bottom:2px}
+.q.done .ans{display:block}
+.tally{position:sticky;top:76px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:var(--ink);color:#fff;border-radius:14px;padding:14px 18px;margin-bottom:18px;max-width:860px}
+.tally b{font-family:"Bespoke Slab",Georgia,serif;font-size:22px;color:var(--gold)}
+.tally .btn{padding:9px 16px;font-size:14px}
+/* launch plan */
+.stages{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);position:relative;margin-bottom:6px}
+.stages:before{content:"";position:absolute;left:10%;right:10%;top:27px;height:2px;background:var(--line)}
+.stages button{font:inherit;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;padding:0 4px 8px;position:relative;min-height:44px}
+.stages i{font-style:normal;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:#fff;border:2px solid var(--ink);font-family:"Bespoke Slab",Georgia,serif;font-weight:800;font-size:20px;transition:background .15s,color .15s}
+.stages span{font-weight:700;font-size:15px}
+.stages button[aria-selected=true] i{background:var(--ink);color:var(--gold);box-shadow:0 0 0 6px #D9B64155}
+.stages button:focus-visible{outline:2px solid var(--gold-dk);outline-offset:2px;border-radius:10px}
+.stage-panel{background:var(--ink);color:#fff;border-radius:14px;padding:26px 28px}
+.stage-panel h3{font-size:26px;font-weight:800}
+.stage-panel h3 em{font-style:normal;color:var(--gold)}
+.stage-panel ul{list-style:none;margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:4px 28px}
+.stage-panel li{padding:10px 0 10px 26px;position:relative;border-bottom:1px solid #2a2a2a;color:#e6e6e6}
+.stage-panel li:before{content:"";position:absolute;left:0;top:18px;width:11px;height:11px;border-radius:3px;background:var(--gold)}
+.stage-nav{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.stage-nav .btn-line{background:transparent}
+/* reviews */
+.quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.quote{background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px 26px 22px;position:relative}
+.quote:before{content:"\201C";position:absolute;top:-6px;left:20px;font-family:"Bespoke Slab",Georgia,serif;font-size:86px;color:var(--gold);line-height:1}
+.quote p{font-size:19px;font-weight:500;margin-top:22px}
+.quote .by{margin-top:16px;font-size:14px;color:var(--mute)}
+.quote .by b{color:var(--ink)}
+/* prep checklist */
+.prep{max-width:760px}
+.meter{height:10px;background:var(--bone);border-radius:6px;overflow:hidden;margin:0 0 8px}
+.meter i{display:block;height:100%;width:0;background:var(--gold);transition:width .25s}
+.meter-lab{font-size:14px;color:var(--mute);margin-bottom:12px}
+.chk{display:flex;gap:14px;align-items:flex-start;padding:16px 4px;border-bottom:1px solid var(--line);cursor:pointer;font-weight:400;margin:0}
+.chk input{width:24px;height:24px;flex:none;margin-top:1px;accent-color:#0b0b0b}
+.chk b{display:block;font-size:17px}
+.chk span{color:var(--mute);font-size:15.5px}
+.chk input:checked + div b{text-decoration:line-through;text-decoration-color:var(--gold-dk)}
+/* faq */
+.faq{max-width:820px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;padding:18px 40px 18px 0;font-weight:700;font-size:18px;position:relative;min-height:44px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";position:absolute;right:6px;top:12px;font-size:28px;font-weight:400;color:var(--gold-dk)}
+.faq details[open] summary:after{content:"\2212"}
+.faq details p{padding:0 0 18px;font-size:16.5px;color:#333;max-width:700px}
+/* phone action bar */
+.dock{display:none}
+@media (max-width:860px){
+ .dock{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0b0b0bf2;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #2a2a2a}
+ .dock a{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none;color:#fff;border:1.5px solid #ffffff55}
+ .dock a.go{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+ body{padding-bottom:76px}
+ .mkt-grid{grid-template-columns:1fr 1fr}
+ .mkt-grid div{padding-right:10px}
+ .tally{position:static}
+ .stages:before{top:21px}
+ .stages i{width:44px;height:44px;font-size:17px}
+ .stages span{font-size:13px}
+ .stage-panel{padding:22px 18px}
+ .stage-panel ul{grid-template-columns:1fr}
+}
 @media (max-width:860px){
  .phero{min-height:78vh}
  .phero .shade{background:linear-gradient(0deg,#000000e6 0%,#000000c2 48%,#00000059 72%,#00000000 88%)}
@@ -379,6 +456,91 @@ footer p{max-width:860px}
     <div class="show">${showcase.map(s => `<figure><img src="${E(s.img)}" alt="${E(s.title)}" loading="lazy"><figcaption><b>${E(s.title)}</b>${s.text ? `<span>${E(s.text)}</span>` : ""}</figcaption></figure>`).join("")}</div>
   </div></section>` : "";
 
+
+  /* the market right now: sourced numbers from sl.js (MARKET), shown with their source and date */
+  const MK = C.MARKET || {};
+  const mkItems = (MK.items || []).filter(i => i && i[0]);
+  const mktSec = mkItems.length ? `<section class="s mkt" id="market"><div class="wrap">
+    <div class="s-head"><div class="kicker">The market right now</div><h2>${E(MK.title || "")}</h2>${MK.where ? `<p>${E(MK.where)}</p>` : ""}</div>
+    <div class="mkt-grid">${mkItems.map(i => `<div><b>${E(i[0])}</b><span>${E(i[1])}</span></div>`).join("")}</div>
+    <p class="mkt-why">More homes to choose from means buyers compare harder. The homes that sell are the ones that launch right: priced against real sales and shown at their best from the first day.</p>
+    ${MK.source ? `<div class="src">Source: ${E(MK.source)}</div>` : ""}
+  </div></section>` : "";
+
+  /* last time vs this time: the owner taps yes, no or not sure; nothing is sent anywhere */
+  const QS = [
+    [fsbo ? "Are your photos taken by a professional photographer?" : "Were the photos taken by a professional photographer?",
+     "Professional photography, always. Phone photos never go on a listing of mine."],
+    [fsbo ? "Does your home have its own professional video?" : "Did your home have its own professional video?",
+     "Professional video of your home, made for the listing and for social media, where buyers spend their time."],
+    [fsbo ? "Is it advertised beyond the home search sites?" : "Was it advertised to buyers beyond the MLS?",
+     "Targeted social media ads and remarketing aimed at the people most likely to buy now, plus email marketing, on top of the MLS and the hundreds of home search sites it feeds."],
+    [fsbo ? "Is your price set against homes that actually sold nearby?" : "Was the price set against homes that actually sold nearby?",
+     "The comps come first, and you see all of them: the sales that support the number and the ones that argue against it."],
+    [fsbo ? "Do you hear back from buyers after showings?" : "Did you hear back after showings?",
+     "Showing feedback and the marketing numbers, reviewed with you while the home is live, so we adjust instead of waiting."]
+  ];
+  const checkSec = `<section class="s" id="check"><div class="wrap">
+    <div class="s-head"><div class="kicker">${fsbo ? "What would change" : "Last time vs this time"}</div><h2>${fsbo ? "Five questions about how it's marketed now" : "Five questions about your last listing"}</h2>
+      <p>Tap an answer. There are no wrong ones, and nothing you tap here is sent anywhere. It just shows what I'd do${fsbo ? "" : " differently"}.</p></div>
+    <div class="tally" aria-live="polite"><span id="tally-t">Answer as many as you like.</span><a class="btn btn-gold" href="#walkthrough">Talk it through</a></div>
+    <div class="qs">${QS.map((q, i) => `<div class="q" data-q="${i}"><h3>${E(q[0])}</h3>
+      <div class="yn" role="group" aria-label="${E(q[0])}"><button type="button" data-a="yes" aria-pressed="false">Yes</button><button type="button" data-a="no" aria-pressed="false">No</button><button type="button" data-a="unsure" aria-pressed="false">Not sure</button></div>
+      <div class="ans"><b></b>${E(q[1])}</div></div>`).join("")}</div>
+  </div></section>`;
+
+  /* the launch plan: five stages from Michael's seller guide, tap one to open it */
+  const STAGES = [
+    ["Plan", "We start with the facts", ["Review the market and who is buying homes like yours right now", "Price it against the sales that actually closed nearby", "Set the marketing plan and a timeline that fits you", "Pick the features buyers should see first"]],
+    ["Prepare", "Get it ready to show", ["A list of the fixes that pay off, and the ones that don't, based on real data", "A pre-listing inspection if it helps", "Title report, measurements and the disclosure package", "Lockbox and showing setup"]],
+    ["Launch", "Everything goes live together", ["Professional photography and video", "Website, social media and email marketing", "MLS listing, sent out to hundreds of home search sites", "Targeted ads to the buyers most likely to buy now", "For Sale sign"]],
+    ["Live", "Showings, feedback and offers", ["Showings prepared and scheduled, open houses when they make sense", "Showing feedback and marketing numbers reviewed with you", "Each offer checked for the buyer's qualification and terms", "Negotiation, counters and addendums handled for you"]],
+    ["Close", "To closing day", ["Title company, inspection and appraisal managed", "Every document reviewed before you sign", "Closing confirmed and your proceeds paid out"]]
+  ];
+  const launchSec = `<section class="s" id="launch" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div class="wrap">
+    <div class="s-head"><div class="kicker">My plan for your home</div><h2>${fsbo ? "How I'd take it to market" : "How I'd bring it back to market"}</h2><p>Five stages, from our first conversation to closing day. Tap a stage to see what happens in it.</p></div>
+    <ol class="stages" role="tablist">${STAGES.map((st, i) => `<li><button type="button" role="tab" id="st-${i}" aria-controls="stage-panel" aria-selected="${i ? "false" : "true"}" data-st="${i}"><i>${i + 1}</i><span>${E(st[0])}</span></button></li>`).join("")}</ol>
+    <div class="stage-panel" id="stage-panel" role="tabpanel" aria-live="polite"></div>
+    <p class="note">Timing is set together, around your plans. Nothing here is a promise of a price or a date.</p>
+  </div></section>`;
+
+  /* real Google reviews from sl.js (REVIEWS) */
+  const reviews = (C.REVIEWS || []).filter(v => v && v.text && v.name).slice(0, 3);
+  const proofSec = reviews.length ? `<section class="s" id="reviews"><div class="wrap">
+    <div class="s-head"><div class="kicker">Clients</div><h2>In their words</h2></div>
+    <div class="quotes">${reviews.map(v => `<figure class="quote"><p>${E(v.text)}</p><figcaption class="by"><b>${E(v.name)}</b> · Google review</figcaption></figure>`).join("")}</div>
+  </div></section>` : "";
+
+  /* the owner's part, from the seller guide; ticks stay on this phone only */
+  const PREP = [
+    ["Decide to let go", "Once you choose to sell, start picturing it as the next owner's home."],
+    ["Start packing", "An uncluttered house is much more inviting to buyers."],
+    ["Make the improvements that pay off", "I'll tell you which ones do, based on real data, and which ones don't."],
+    ["Get it ready before each showing", "I'll give you a short list, so it takes minutes, not hours."]
+  ];
+  const prepSec = `<section class="s" id="prep" style="padding-top:0"><div class="wrap prep">
+    <div class="s-head"><div class="kicker">Before we list</div><h2>Your part, in four steps</h2><p>Tick them off as you go. This list stays on your phone.</p></div>
+    <div class="meter"><i id="prep-bar"></i></div><div class="meter-lab" id="prep-lab">0 of ${PREP.length} done</div>
+    ${PREP.map((p, i) => `<label class="chk"><input type="checkbox" data-prep="${i}"><div><b>${E(p[0])}</b><span>${E(p[1])}</span></div></label>`).join("")}
+  </div></section>`;
+
+  const FAQ = fsbo ? [
+    ["Why hasn't it sold yet?", "It usually comes down to price, how the home shows, or how far the marketing reaches. The walkthrough looks at all three for your home, with real sales."],
+    ["Do I have to list with an agent?", "No. Selling it yourself is a real option, and we'll look at it honestly alongside the others."],
+    ["Will you just tell me to lower the price?", "Not by guesswork. You'll see the nearby sales that support a number and the ones that argue against it, then you decide."],
+    ["What does the walkthrough cost?", "Nothing. It's 15 minutes, by phone or at your kitchen table, with no obligation."]
+  ] : [
+    ["Why didn't my home sell?", "It usually comes down to price, how the home showed, or how far the marketing reached. The walkthrough looks at all three for your home, with real sales."],
+    ["Do I have to relist right away?", "No. Waiting is a real option, and we'll look at it honestly alongside the others."],
+    ["Will you just tell me to lower the price?", "Not by guesswork. You'll see the nearby sales that support a number and the ones that argue against it, then you decide."],
+    ["What does the walkthrough cost?", "Nothing. It's 15 minutes, by phone or at your kitchen table, with no obligation."],
+    ["My home is listed with another agent right now.", "Then please disregard this page. It is not a solicitation of a current listing."]
+  ];
+  const faqSec = `<section class="s" id="faq" style="padding-top:0"><div class="wrap faq">
+    <div class="s-head"><div class="kicker">Straight answers</div><h2>Questions owners ask me</h2></div>
+    ${FAQ.map(f => `<details><summary>${E(f[0])}</summary><p>${E(f[1])}</p></details>`).join("")}
+  </div></section>`;
+
   app.className = "";
   app.innerHTML = `
   ${window.SL_DEMO ? `<div class="sample">PREVIEW: FICTIONAL HOME, NOTHING IS LIVE</div>` : ""}
@@ -391,7 +553,7 @@ footer p{max-width:860px}
       <h1>${E(r.street)}</h1>
       <div class="city">${E(r.city_zip || "")}${r.feature ? ` · ${E(r.feature)}` : ""}</div>
       <p class="lede">${lede}</p>
-      <div class="ctas"><a class="btn btn-gold" href="#walkthrough">Get the 15-minute walkthrough</a><a class="btn btn-line" href="#three">${full ? "See what buyers saw" : "What we'll cover"}</a></div>
+      <div class="ctas"><a class="btn btn-gold" href="#walkthrough">Get the 15-minute walkthrough</a><a class="btn btn-line" href="#launch">See my plan for your home</a></div>
     </div>
     <button class="count" type="button" data-lb="0">${photos.length > 1 ? `View all ${photos.length} photos` : "View photo"}</button>
   </section>
@@ -406,7 +568,7 @@ footer p{max-width:860px}
         <h1>${E(r.street)}</h1>
         <div class="city">${E(r.city_zip || "")}</div>
         <p class="lede">${lede}</p>
-        <div class="ctas"><a class="btn btn-gold" href="#walkthrough">Get the 15-minute walkthrough</a><a class="btn btn-line" href="#three">${full ? "See what buyers saw" : "What we'll cover"}</a></div>
+        <div class="ctas"><a class="btn btn-gold" href="#walkthrough">Get the 15-minute walkthrough</a><a class="btn btn-line" href="#launch">See my plan for your home</a></div>
       </div>
       ${heroSide}
     </div>
@@ -414,6 +576,7 @@ footer p{max-width:860px}
   </div></section>`}
   ${glance}
   ${mapSec}
+  ${mktSec}
 
   <section class="s" id="three"><div class="wrap">${three}</div></section>
 
@@ -429,7 +592,10 @@ footer p{max-width:860px}
     <p class="note">These are options to talk through together, not promises of a price or a date.</p>
   </div></section>` : ""}
 
+  ${checkSec}
+  ${launchSec}
   ${showSec}
+  ${proofSec}
 
   <section class="s who"><div class="wrap who-grid">
     <img src="assets/michael.jpg" alt="Michael Karabatsos">
@@ -439,6 +605,9 @@ footer p{max-width:860px}
       <div class="ctas">${tel}</div>
     </div>
   </div></section>
+
+  ${prepSec}
+  ${faqSec}
 
   <section class="s" id="walkthrough"><div class="wrap formbox">
     <div class="s-head" style="margin:0"><div class="kicker">Free, 15 minutes</div><h2>Want the full walkthrough?</h2>
@@ -463,7 +632,8 @@ footer p{max-width:860px}
     <div class="row"><img src="assets/logo-dark.png" alt="Arizona Signature Homes"><img src="assets/pak.png" alt="PAK Home Realty"></div>
     <p>Prepared privately for the owner of this home. This page is not an advertisement of the property. If your home is currently listed with another broker, please disregard it; it is not a solicitation of that listing.${full ? " Price comparisons are an opinion of the market from the sales listed, not an appraisal." : ""}${r.facts_source ? " Home facts come from public records and may not be exact." : ""}${r.status_checked ? ` Listing status checked ${E(r.status_checked)}.` : ""}</p>
     <p style="margin-top:10px">Michael Karabatsos, REALTOR® | Arizona Signature Homes | PAK Home Realty | Equal Housing Opportunity</p>
-  </div></footer>`;
+  </div></footer>
+  <nav class="dock" aria-label="Contact Michael"><a href="tel:${C.PHONE_TEL}">Call</a><a href="sms:${C.PHONE_TEL}">Text</a><a class="go" href="#walkthrough">Book 15 min</a></nav>`;
 
   /* photo viewer: tap a photo, swipe or use the arrows, Escape closes */
   if (photos.length) {
@@ -516,6 +686,53 @@ footer p{max-width:860px}
     hits.forEach(h => h.addEventListener("click", () => pick(h)));
     if (hits.length) pick(hits[hits.length - 1]);
   }
+
+
+  /* last time vs this time */
+  const tallyT = document.getElementById("tally-t");
+  const answers = {};
+  app.querySelectorAll(".q").forEach(q => q.querySelector(".yn").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    q.querySelectorAll(".yn button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+    answers[q.dataset.q] = b.dataset.a;
+    q.classList.add("done");
+    q.querySelector(".ans b").textContent = b.dataset.a === "yes" ? "That stays" : "This time";
+    const n = Object.keys(answers).length, change = Object.values(answers).filter(a => a !== "yes").length;
+    tallyT.innerHTML = change
+      ? `<b>${change}</b> of ${n} ${n === 1 ? "answer" : "answers"} ${change === 1 ? "is a thing" : "are things"} I'd change${fsbo ? "" : " this time"}.`
+      : `So far, the basics were covered. Then price and timing are worth a look.`;
+  }));
+
+  /* launch plan stages */
+  const panel = document.getElementById("stage-panel"), stBtns = [...app.querySelectorAll("[data-st]")];
+  const showStage = i => {
+    const st = STAGES[i];
+    stBtns.forEach((b, j) => { b.setAttribute("aria-selected", j === i ? "true" : "false"); b.tabIndex = j === i ? 0 : -1; });
+    panel.setAttribute("aria-labelledby", "st-" + i);
+    panel.innerHTML = `<h3><em>${i + 1}. ${E(st[0])}:</em> ${E(st[1])}</h3><ul>${st[2].map(x => `<li>${E(x)}</li>`).join("")}</ul>
+      <div class="stage-nav">${i ? `<button type="button" class="btn btn-line" data-go="${i - 1}">Back</button>` : ""}${i < STAGES.length - 1 ? `<button type="button" class="btn btn-gold" data-go="${i + 1}">Next: ${E(STAGES[i + 1][0])}</button>` : `<a class="btn btn-gold" href="#walkthrough">Start with 15 minutes</a>`}</div>`;
+  };
+  stBtns.forEach(b => b.addEventListener("click", () => showStage(+b.dataset.st)));
+  app.querySelector(".stages").addEventListener("keydown", e => {
+    const at = stBtns.findIndex(b => b.getAttribute("aria-selected") === "true");
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") { const n = (at + (e.key === "ArrowRight" ? 1 : -1) + stBtns.length) % stBtns.length; showStage(n); stBtns[n].focus(); }
+  });
+  panel.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) showStage(+g.dataset.go); });
+  showStage(0);
+
+  /* prep checklist, remembered on this device only */
+  const PK = "sl-prep-" + r.code, boxes = [...app.querySelectorAll("[data-prep]")];
+  let saved = []; try { saved = JSON.parse(localStorage.getItem(PK) || "[]"); } catch (e) {}
+  const prepDraw = () => {
+    const done = boxes.filter(b => b.checked).length;
+    document.getElementById("prep-bar").style.width = (done / boxes.length * 100) + "%";
+    document.getElementById("prep-lab").textContent = done === boxes.length ? "All four done. You're ready for photos." : `${done} of ${boxes.length} done`;
+  };
+  boxes.forEach(b => { b.checked = saved.indexOf(+b.dataset.prep) !== -1; b.addEventListener("change", () => {
+    try { localStorage.setItem(PK, JSON.stringify(boxes.filter(x => x.checked).map(x => +x.dataset.prep))); } catch (e) {}
+    prepDraw();
+  }); });
+  prepDraw();
 
   /* in-page links scroll without changing the address */
   app.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener("click", e => {
