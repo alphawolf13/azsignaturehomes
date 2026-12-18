@@ -43,6 +43,13 @@
       ]
     }
   ],
+  "redirects": [
+    {
+      "source": "/secondlook",
+      "destination": "/second-look/build",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/second-look/:code([A-HJ-NP-Z2-9]{6})",
