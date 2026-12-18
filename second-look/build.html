@@ -101,6 +101,13 @@ details[open] summary{margin-bottom:10px}
 .lock p{color:#bdbdbd;margin-bottom:20px}
 .lock input{background:#151515;border-color:#333;color:#fff;margin-bottom:12px}
 .lock .msg.err{color:#ff8a80}
+.seen{font-size:13px;font-weight:700;margin-top:4px;color:var(--ink)}
+.seen:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-right:7px;vertical-align:1px}
+.seen.no{color:var(--mute);font-weight:500}
+.seen.no:before{background:var(--line)}
+.seg button:disabled{color:#aaa;cursor:default}
+.acts .pcb{border-color:var(--gold-dk)}
+.count{font-size:12px;color:var(--mute);text-align:right;margin-top:4px}
 [hidden]{display:none!important}
 @media(max-width:560px){.grid{grid-template-columns:1fr 1fr}.grid .wide{grid-column:span 2}.done{grid-template-columns:1fr}.done .qr{margin:0 auto}}
 </style>
@@ -113,7 +120,7 @@ details[open] summary{margin-bottom:10px}
     <img src="assets/logo-dark.png" alt="Arizona Signature Homes">
     <div class="k" style="color:var(--gold)">A Second Look</div>
     <h1>Michael's builder</h1>
-    <p>Type an address, and its page and door hanger are ready in a minute.</p>
+    <p>Type an address, and its page, door hanger and postcard are ready in a minute.</p>
     <label for="pw" style="color:#ddd">Password</label>
     <input id="pw" type="password" autocomplete="current-password" required>
     <button class="btn gold full" type="submit">Open</button>
@@ -190,6 +197,7 @@ details[open] summary{margin-bottom:10px}
           <div class="btns" style="margin-top:14px">
             <a class="btn gold" id="doneOpen" target="_blank" rel="noopener">Open the page</a>
             <a class="btn dark" id="doneHanger" target="_blank" rel="noopener">Print the door hanger</a>
+            <a class="btn dark" id="donePostcard" target="_blank" rel="noopener">Create the postcard</a>
             <button class="btn line" type="button" id="doneCopy">Copy link</button>
           </div>
         </div>
@@ -197,9 +205,25 @@ details[open] summary{margin-bottom:10px}
       <div class="btns" style="margin-top:16px"><button class="btn line full" type="button" id="doneNext">Add another house</button></div>
     </section>
 
-    <!-- 5. Houses -->
-    <div class="list-head"><h2>Your houses</h2><a class="btn dark" id="printSel" target="_blank" rel="noopener" aria-disabled="true">Print door hangers</a></div>
-    <div class="hint" style="margin:-6px 0 12px">Tick the houses to print, two hangers per letter page.</div>
+    <!-- 5. Postcard for one house -->
+    <section class="panel" id="pcEdit" hidden>
+      <div class="k">Customize postcard</div>
+      <h2 id="pcTitle">Postcard</h2>
+      <label>Front of the card</label>
+      <div class="seg" id="pcFront"><button type="button" data-f="auto">Your photo of the home</button><button type="button" data-f="plain">Michael's design</button></div>
+      <div class="hint" id="pcFrontHint" style="margin:-6px 0 14px"></div>
+      <div class="row"><label for="pc-line">Message on the back</label><textarea id="pc-line" maxlength="320" style="font-family:inherit;font-size:16px;min-height:96px"></textarea>
+        <div class="count" id="pcLineCount"></div>
+        <div class="hint"><a href="#" id="pcReset">Use the standard words</a> (they change with Expired or For sale by owner).</div></div>
+      <div class="row"><label for="pc-note">Short note from you (optional)</label><input id="pc-note" type="text" maxlength="160" placeholder="Printed in a box on the back">
+        <div class="hint">Something true and personal, like when you stopped by. Don't put the owner's name here: the card is addressed to the Current Homeowner.</div></div>
+      <div class="btns"><button class="btn gold" type="button" id="pcSave">Save</button><a class="btn dark" id="pcOpen" target="_blank" rel="noopener">Open the postcard</a><button class="btn line" type="button" id="pcClose">Close</button></div>
+      <div class="msg" id="pcMsg"></div>
+    </section>
+
+    <!-- 6. Houses -->
+    <div class="list-head"><h2>Your houses</h2><div class="btns"><a class="btn dark" id="printSel" target="_blank" rel="noopener" aria-disabled="true">Print door hangers</a><a class="btn dark" id="printPc" target="_blank" rel="noopener" aria-disabled="true">Print postcards</a></div></div>
+    <div class="hint" style="margin:-6px 0 12px">Tick the houses to print door hangers (two per letter page) or postcards (6 x 9 in, front and back). "Opened" counts how often the homeowner opened their page, never your own opens.</div>
     <div id="list"><div class="empty">Loading...</div></div>
   </div>
 </div>
@@ -232,7 +256,7 @@ details[open] summary{margin-bottom:10px}
   async function unlock(key) {
     S.setKey(key);
     const r = await S.api("list", { auth: true });
-    if (r.ok) { show("lock", false); show("main", true); houses = r.records || []; drawList(); return true; }
+    if (r.ok) { S.markMine(); show("lock", false); show("main", true); houses = r.records || []; drawList(); return true; }
     S.setKey("");
     say("lockMsg", r.status === 401 ? "That password didn't work." : "Couldn't reach the site. Try again in a minute.", "err");
     return false;
@@ -415,6 +439,8 @@ details[open] summary{margin-bottom:10px}
       return say("saveMsg", "That didn't save. Check the connection and try again.", "err");
     }
     const saved = r.record;
+    const prev = houses.find(h => h.code === saved.code);
+    if (prev && prev.views) saved.views = prev.views;
     houses = [saved].concat(houses.filter(h => h.code !== saved.code));
     drawList();
     if (editing) { closeDetails(); say("lookMsg", "Saved: " + saved.street + (saved.show === "no" ? " (page is off)" : ""), "ok"); }
@@ -432,7 +458,7 @@ details[open] summary{margin-bottom:10px}
     $("doneTitle").textContent = h.street + " is ready";
     $("doneQr").innerHTML = qrSvg(url);
     $("doneUrl").textContent = url.replace(/^https:\/\//, ""); $("doneUrl").href = S.pagePath(h.code);
-    $("doneOpen").href = S.pagePath(h.code); $("doneHanger").href = S.hangerPath([h.code]);
+    $("doneOpen").href = S.pagePath(h.code); $("doneHanger").href = S.hangerPath([h.code]); $("donePostcard").href = S.postcardPath([h.code]);
     $("doneCopy").onclick = () => copy(url, $("doneCopy"));
     show("details", false); show("done", true); rec = null;
     $("done").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -455,23 +481,79 @@ details[open] summary{margin-bottom:10px}
         <div><div><span class="chip ${h.type === "fsbo" ? "fsbo" : "exp"}">${h.type === "fsbo" ? "FSBO" : "Expired"}</span>${full ? '<span class="chip full">Full audit</span>' : ""}${off ? '<span class="chip offc">Off</span>' : ""}</div>
           <h3>${E(h.street)}</h3>
           <div class="sub">${E(h.city_zip || "")} · code ${E(h.code)} · made ${E((h.created || "").slice(0, 10))}</div>
+          ${opened(h)}
           <div class="acts">
-            ${off ? "" : `<a href="${S.pagePath(h.code)}" target="_blank" rel="noopener">Open page</a><a href="${S.hangerPath([h.code])}" target="_blank" rel="noopener">Door hanger</a>`}
+            ${off ? "" : `<a href="${S.pagePath(h.code)}" target="_blank" rel="noopener">Open page</a><a href="${S.hangerPath([h.code])}" target="_blank" rel="noopener">Door hanger</a><a class="pcb" href="${S.postcardPath([h.code])}" target="_blank" rel="noopener">Postcard</a><button type="button" class="pcb" data-pc="${E(h.code)}">Customize postcard</button>`}
             <button type="button" data-edit="${E(h.code)}">Edit</button>
             <button type="button" data-toggle="${E(h.code)}">${off ? "Turn page on" : "Turn page off"}</button>
           </div></div></div>`;
     }).join("");
     updatePrint();
   }
+  /* "Opened 3 times, last Dec 18, 4:12 PM" (Arizona time). Counts the homeowner's opens only. */
+  function opened(h) {
+    const v = h.views;
+    if (!v || !v.count) return h.show === "no" ? "" : '<div class="seen no">Not opened yet</div>';
+    const when = new Date(v.last).toLocaleString("en-US", { timeZone: "America/Phoenix", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    return `<div class="seen">Opened ${v.count === 1 ? "once" : v.count + " times"}, last ${E(when)}</div>`;
+  }
+
+  /* ---------- customize postcard ---------- */
+  let pcHouse = null, pcFront = "auto";
+  function setFront(f) { pcFront = f; $("pcFront").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.f === f)); }
+  function lineCount() { $("pcLineCount").textContent = $("pc-line").value.length + " / 320"; }
+  function openPostcard(code) {
+    const h = houses.find(x => x.code === code); if (!h) return;
+    pcHouse = h;
+    const hasPhoto = !!(h.photos || h.photo_url);
+    $("pcTitle").textContent = h.street;
+    $("pcFront").querySelector('[data-f="auto"]').disabled = !hasPhoto;
+    setFront(hasPhoto && h.pc_front !== "plain" ? "auto" : "plain");
+    $("pcFrontHint").textContent = hasPhoto ? "Your photo of the home fills the front. Or use Michael's design: the street name on black, with your headshot."
+      : "No photo of this home yet, so the front uses Michael's design. Add your own photo with Edit to use it here.";
+    $("pc-line").value = h.pc_line || S.postcardLine(h); lineCount();
+    $("pc-note").value = h.pc_note || "";
+    $("pcOpen").href = S.postcardPath([h.code]);
+    say("pcMsg", "");
+    show("pcEdit", true);
+    $("pcEdit").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  $("pcFront").addEventListener("click", e => { if (e.target.dataset.f && !e.target.disabled) setFront(e.target.dataset.f); });
+  $("pc-line").addEventListener("input", lineCount);
+  $("pcReset").addEventListener("click", e => { e.preventDefault(); if (pcHouse) { $("pc-line").value = S.postcardLine(pcHouse); lineCount(); } });
+  $("pcClose").addEventListener("click", () => { pcHouse = null; show("pcEdit", false); });
+  $("pcSave").addEventListener("click", async () => {
+    if (!pcHouse) return;
+    const line = $("pc-line").value.trim(), note = $("pc-note").value.trim();
+    if (!line) return say("pcMsg", "Add a message, or tap Use the standard words.", "err");
+    const body = Object.assign({}, pcHouse);
+    delete body.views;
+    body.pc_front = pcFront;
+    body.pc_line = line === S.postcardLine(pcHouse) ? "" : line;   /* standard words stay automatic */
+    body.pc_note = note;
+    $("pcSave").disabled = true; say("pcMsg", "Saving...", "info");
+    const r = await S.api("save", { auth: true, body: { record: body } });
+    $("pcSave").disabled = false;
+    if (r.status === 401) { S.setKey(""); location.reload(); return; }
+    if (!r.ok) return say("pcMsg", "That didn't save. Check the connection and try again.", "err");
+    const saved = Object.assign(r.record, pcHouse.views ? { views: pcHouse.views } : {});
+    houses = houses.map(x => x.code === saved.code ? saved : x); pcHouse = saved; drawList();
+    say("pcMsg", "Saved. Tap Open the postcard to see it.", "ok");
+  });
+
   function updatePrint() {
     [...selected].forEach(c => { const h = houses.find(x => x.code === c); if (!h || h.show === "no") selected.delete(c); });
     $("printSel").setAttribute("aria-disabled", selected.size ? "false" : "true");
     $("printSel").href = selected.size ? S.hangerPath([...selected]) : "#";
     $("printSel").textContent = selected.size ? `Print ${selected.size} door hanger${selected.size > 1 ? "s" : ""}` : "Print door hangers";
+    $("printPc").setAttribute("aria-disabled", selected.size ? "false" : "true");
+    $("printPc").href = selected.size ? S.postcardPath([...selected]) : "#";
+    $("printPc").textContent = selected.size ? `Print ${selected.size} postcard${selected.size > 1 ? "s" : ""}` : "Print postcards";
   }
   $("list").addEventListener("change", e => { const c = e.target.dataset.sel; if (c) { e.target.checked ? selected.add(c) : selected.delete(c); updatePrint(); } });
   $("list").addEventListener("click", async e => {
     const ed = e.target.dataset.edit, tg = e.target.dataset.toggle;
+    if (e.target.dataset.pc) return openPostcard(e.target.dataset.pc);
     if (ed) openDetails(Object.assign({}, houses.find(h => h.code === ed)), "edit");
     if (tg) {
       const h = Object.assign({}, houses.find(x => x.code === tg));
@@ -485,7 +567,7 @@ details[open] summary{margin-bottom:10px}
       h.show = turningOff ? "no" : "yes";
       e.target.disabled = true;
       const r = await S.api("save", { auth: true, body: { record: h } });
-      if (r.ok) { houses = houses.map(x => x.code === tg ? r.record : x); drawList(); }
+      if (r.ok) { if (h.views) r.record.views = h.views; houses = houses.map(x => x.code === tg ? r.record : x); drawList(); }
       else { e.target.disabled = false; e.target.textContent = "Didn't save. Tap to try again"; e.target.dataset.armed = ""; }
     }
   });

@@ -53,7 +53,26 @@
   "rewrites": [
     {
       "source": "/second-look/:code([A-HJ-NP-Z2-9]{6})",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|Twitterbot|WhatsApp|TelegramBot|Slackbot|Slack-ImgProxy|Discordbot|SkypeUriPreview|LinkedInBot|Embedly|Iframely|Pinterest|Googlebot|Google-PageRenderer|GoogleOther|Google-InspectionTool|bingbot|Applebot|Snapchat|redditbot|Mastodon|SignalMessenger|Viber|KAKAOTALK|vkShare|bot|Bot|BOT|crawler|Crawler|spider|Spider|Preview|preview).*"
+        }
+      ],
+      "destination": "/api/second-look/share?c=:code"
+    },
+    {
+      "source": "/second-look/:code([A-HJ-NP-Z2-9]{6})",
       "destination": "/second-look/home"
     }
-  ]
+  ],
+  "functions": {
+    "api/second-look/card.js": {
+      "includeFiles": "second-look/{fonts/og/*.ttf,assets/michael.jpg,assets/logo-light.png}"
+    },
+    "api/second-look/share.js": {
+      "includeFiles": "second-look/home.html"
+    }
+  }
 }

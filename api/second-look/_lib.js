@@ -36,11 +36,13 @@ const ROW_COLUMNS = ["code", "show", "type", "street", "city_zip", "beds", "bath
   "status_checked"];
 /* photos: up to 8 of Michael's own photo addresses, separated by spaces, cover first (photo_url = the cover).
    lat, lng: where the home is, from the public record, for the map and Street View. */
-const EXTRA = ["facts_source", "property_type", "photos", "lat", "lng", "created", "updated"];
-const PUBLIC_EXTRA = ["facts_source", "property_type", "photos", "lat", "lng"];
+/* pc_front, pc_line, pc_note: Michael's postcard settings for this house (front style, message, short note).
+   Never an owner's name: the postcard is always addressed to the Current Homeowner. */
+const EXTRA = ["facts_source", "property_type", "photos", "lat", "lng", "pc_front", "pc_line", "pc_note", "created", "updated"];
+const PUBLIC_EXTRA = ["facts_source", "property_type", "photos", "lat", "lng", "pc_front", "pc_line", "pc_note"];
 const MAX_PHOTOS = 8;
 const FIELDS = ROW_COLUMNS.concat(EXTRA);
-const LONG = { price_note: 600, product_note: 600, marketing_note: 600, source_line: 400, photo_url: 500, photos: 4200 };
+const LONG = { pc_line: 320, pc_note: 160, price_note: 600, product_note: 600, marketing_note: 600, source_line: 400, photo_url: 500, photos: 4200 };
 
 function clean(v, max) {
   return String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max || 200);
@@ -83,6 +85,7 @@ function sanitize(input) {
   FIELDS.forEach(k => { if (input[k] != null && input[k] !== "") out[k] = clean(input[k], LONG[k] || 200); });
   if (out.type) out.type = /fsbo/i.test(out.type) ? "fsbo" : "expired";
   if (out.show) out.show = /^(no|n|off|false|0)$/i.test(out.show) ? "no" : "yes";
+  if (out.pc_front) out.pc_front = out.pc_front === "plain" ? "plain" : "auto";
   if (out.photo_url && !/^https:\/\//i.test(out.photo_url)) delete out.photo_url;
   const photos = photoList(out.photos);
   if (photos.length) { out.photos = photos.join(" "); out.photo_url = photos[0]; }
@@ -195,6 +198,68 @@ async function delPhotos(urls) {
   await del(mine);
 }
 
+/* ---------- page opens: how often a homeowner opened their page ----------
+   One small file per house, and the numbers live in its name:
+   second-look/views/<CODE>-<count>-<first>-<last>.txt (count padded to 6 digits, times in seconds).
+   So the builder reads every house's count with one list call. Michael's own opens are never counted
+   (the page skips the count on a phone or computer where the builder was unlocked). */
+const VIEW_PREFIX = "second-look/views/";
+const VIEW_RE = /^second-look\/views\/([A-HJ-NP-Z2-9]{6})-(\d{6})-(\d{10})-(\d{10})\.txt$/;
+
+async function listViewBlobs(prefix) {
+  if (localDir()) {
+    const dir = path.join(localDir(), "views");
+    if (!fs.existsSync(dir)) return [];
+    return fs.readdirSync(dir).filter(f => (VIEW_PREFIX + f).startsWith(prefix)).map(f => ({ pathname: VIEW_PREFIX + f, file: path.join(dir, f) }));
+  }
+  const { list } = blob();
+  const all = [];
+  let cursor;
+  do {
+    const r = await list({ prefix, cursor, limit: 1000 });
+    all.push(...r.blobs);
+    cursor = r.hasMore ? r.cursor : undefined;
+  } while (cursor);
+  return all;
+}
+
+function parseView(pathname) {
+  const m = VIEW_RE.exec(pathname);
+  if (!m) return null;
+  const iso = s => new Date(Number(s) * 1000).toISOString();
+  return { code: m[1], count: Number(m[2]), first: iso(m[3]), last: iso(m[4]) };
+}
+
+/* { CODE: { count, first, last } } for every house that was opened at least once. */
+async function listViews() {
+  const out = {};
+  (await listViewBlobs(VIEW_PREFIX)).forEach(b => {
+    const v = parseView(b.pathname);
+    if (v && (!out[v.code] || v.count > out[v.code].count)) out[v.code] = { count: v.count, first: v.first, last: v.last };
+  });
+  return out;
+}
+
+async function addView(code) {
+  const older = await listViewBlobs(VIEW_PREFIX + code + "-");
+  const now = Math.floor(Date.now() / 1000);
+  let count = 0, first = now;
+  older.forEach(b => { const v = parseView(b.pathname); if (v && v.count >= count) { count = v.count; first = Math.floor(new Date(v.first) / 1000); } });
+  count = Math.min(count + 1, 999999);
+  const name = code + "-" + String(count).padStart(6, "0") + "-" + String(first).padStart(10, "0") + "-" + String(now).padStart(10, "0") + ".txt";
+  if (localDir()) {
+    const dir = path.join(localDir(), "views");
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, name), "1");
+    older.forEach(b => { try { fs.unlinkSync(b.file); } catch (e) {} });
+    return { count };
+  }
+  const { put, del } = blob();
+  await put(VIEW_PREFIX + name, "1", { access: "public", contentType: "text/plain", addRandomSuffix: false, allowOverwrite: true });
+  if (older.length) await del(older.map(b => b.url));
+  return { count };
+}
+
 
 /* Where the home is, from the free U.S. Census geocoder (no key). Used when a record has no lat/lng,
    so every house page can show Street View. Returns { lat, lng } as 6-decimal strings, false when the address has no match, or null when the lookup failed. */
@@ -220,5 +285,5 @@ async function geocode(address) {
   }
 }
 
-module.exports = { geocode, delPhotos, clean, newCode, body, authed, onlyMethod, sanitize, photoList, getRecord, listRecords,
+module.exports = { listViews, addView, geocode, delPhotos, clean, newCode, body, authed, onlyMethod, sanitize, photoList, getRecord, listRecords,
   putRecord, putPhoto, CODE_RE, ROW_COLUMNS, FIELDS, PUBLIC_EXTRA, MAX_PHOTOS };

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Postcards | A Second Look</title>
+<link rel="stylesheet" href="fonts.css">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>
+@page{size:9in 6in;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Supreme",Arial,sans-serif;color:#0b0b0b;background:#8a8a8a;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.tools{font-family:Arial,sans-serif;background:#0b0b0b;color:#fff;padding:14px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-size:14px;line-height:1.45}
+.tools b{color:#D9B641}
+.tools button{background:#D9B641;border:none;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:14px}
+.side{font:700 11px Arial,sans-serif;letter-spacing:.14em;color:#fff;text-transform:uppercase;width:9in;margin:18px auto 6px}
+.pc{width:9in;height:6in;background:#fff;margin:0 auto;position:relative;overflow:hidden;page-break-after:always;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.pc:last-child{page-break-after:auto}
+.slab{font-family:"Bespoke Slab",Georgia,serif;font-weight:800;letter-spacing:-.01em;line-height:1.02}
+.k{font-size:9.5pt;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#D9B641}
+
+/* front, with Michael's photo of the home */
+.f-photo>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.f-photo .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,11,11,.9) 0%,rgba(11,11,11,.72) 40%,rgba(11,11,11,.08) 72%,rgba(11,11,11,0) 100%)}
+.f-photo .txt{position:absolute;left:.5in;top:.45in;bottom:.45in;width:4.6in;color:#fff;display:flex;flex-direction:column}
+/* front, Michael's design */
+.f-plain{background:#0b0b0b;color:#fff}
+.f-plain .ring{position:absolute;right:.42in;top:.34in;width:3.05in;height:5.32in;border:1.5px solid #D9B641;border-radius:1.52in 1.52in .1in .1in}
+.f-plain .door{position:absolute;right:.54in;top:.46in;width:2.81in;height:5.08in;border-radius:1.4in 1.4in .07in .07in;overflow:hidden}
+.f-plain .door img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.f-plain .txt{position:absolute;left:.5in;top:.45in;bottom:.45in;width:5in;display:flex;flex-direction:column}
+.txt .logo{height:.52in;width:auto;align-self:flex-start}
+.txt .k{margin-top:.42in}
+.txt .street{margin-top:.08in;color:#fff}
+.txt .city{margin-top:.06in;color:#D9B641;font-family:"Bespoke Slab",Georgia,serif;font-weight:700;font-size:15pt}
+.txt .rule{width:.6in;height:2px;background:#D9B641;margin:.2in 0 .16in}
+.txt .lead{font-size:12.5pt;line-height:1.4;color:#e9e7e2;max-width:4.3in}
+.txt .who{margin-top:auto;font-size:8.5pt;letter-spacing:.14em;text-transform:uppercase;color:#cfcdc8}
+.txt .who b{color:#fff}
+.f-plain .gold{position:absolute;left:0;right:0;bottom:0;height:.1in;background:#D9B641}
+
+/* back */
+.back{display:grid;grid-template-columns:4.7in 4.3in}
+.back:after{content:"";position:absolute;left:4.7in;top:.45in;bottom:.45in;border-left:1px solid #d8d6d1}
+.msgside{padding:.36in .3in .26in .4in;display:flex;flex-direction:column;height:6in}
+.msgside .logo{height:.4in;width:auto;align-self:flex-start}
+.msgside .line{font-size:13.5pt;line-height:1.42;margin-top:.2in}
+.msgside .note{margin-top:.12in;border:1.2px solid #0b0b0b;border-radius:.07in;padding:.07in .12in;font-size:10.5pt;line-height:1.38}
+.msgside .note .t{font-size:7pt;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#AF8428;display:block;margin-bottom:.02in}
+.scan{display:flex;gap:.18in;align-items:center;margin-top:.22in}
+.qr{width:1.5in;height:1.5in;padding:.06in;border:2px solid #0b0b0b;border-radius:.08in;flex:none;position:relative;background:#fff}
+.qr svg{width:100%;height:100%;display:block}
+.qr .smp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-18deg);background:#b3261e;color:#fff;font:700 8pt Arial,sans-serif;padding:2px 6px}
+.scan .s1{font-weight:700;font-size:12.5pt;line-height:1.25}
+.scan .s2{font-size:10pt;margin-top:.05in}
+.scan .s2 b{font-family:"Bespoke Slab",Georgia,serif;font-size:12pt}
+.sig{margin-top:auto;display:flex;align-items:center;gap:.1in}
+.sig .face{width:.52in;height:.52in;border-radius:50%;object-fit:cover;object-position:50% 15%;border:1.5px solid #D9B641}
+.sig .n{font-size:9.5pt;line-height:1.3}
+.sig .n b{font-family:"Bespoke Slab",Georgia,serif;font-size:11pt}
+.sig .pak{height:.3in;width:auto;margin-left:auto}
+.legal{font-size:5.6pt;line-height:1.35;color:#555;margin-top:.08in}
+.mailside{position:relative;height:6in}
+.stamp{position:absolute;right:.3in;top:.3in;width:.95in;height:1.1in;border:1px dashed #9a9a9a;display:flex;align-items:center;justify-content:center;text-align:center;font:7pt Arial,sans-serif;color:#9a9a9a;letter-spacing:.08em}
+.to{position:absolute;left:.45in;top:2.55in;right:.3in;font-size:12pt;line-height:1.42}
+.to .first{font-weight:700}
+.empty{font:16px Arial,sans-serif;color:#fff;text-align:center;padding:60px}
+@media print{body{background:#fff}.tools,.side{display:none}.pc{margin:0;box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="tools"><span><b>A Second Look: postcards.</b> 6 x 9 in, a front and a back for each house. Print double-sided on 9 x 6 in cardstock (flip on the short edge), or Save as PDF and send it to a print shop. Change the words in the builder with Customize postcard.</span><span id="count"></span><button onclick="window.print()">Print</button></div>
+<div id="out"></div>
+<script src="sl.js"></script>
+<script>
+(async function () {
+  const C = window.SL_CONFIG, S = window.SL, E = S.esc, out = document.getElementById("out");
+  const codes = (new URLSearchParams(location.search).get("c") || "").toUpperCase().split(/[\s,]+/).filter(Boolean).slice(0, 60);
+  if (!codes.length) { out.innerHTML = '<p class="empty">No houses picked. Open the builder, tick the houses, and press Print postcards.</p>'; return; }
+  const got = await Promise.all(codes.map(c => S.api("get", { query: "?c=" + encodeURIComponent(c) })));
+  const rows = got.filter(g => g.ok).map(g => g.record);
+  if (!rows.length) { out.innerHTML = '<p class="empty">None of those houses has a page that is on. Check them in the builder.</p>'; return; }
+  const skipped = codes.length - rows.length;
+  document.getElementById("count").textContent = rows.length + (rows.length === 1 ? " postcard" : " postcards") + (skipped ? ` (${skipped} skipped: page off or not found)` : "");
+  if (location.origin !== C.PUBLIC_ORIGIN && !window.SL_DEMO) document.getElementById("count").textContent += ". Test copy: the QR codes point to the live site.";
+
+  const qrSvg = url => {
+    if (typeof qrcode !== "function") return '<div style="font:11px Arial;padding-top:35%">QR library did not load</div>';
+    const q = qrcode(0, "M"); q.addData(url); q.make();
+    return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  };
+  const streetSize = (street, big) => { const n = street.length; return big ? (n > 24 ? 30 : n > 19 ? 36 : 42) : (n > 24 ? 26 : n > 19 ? 31 : 36); };
+
+  const front = r => {
+    const fsbo = (r.type || "").toLowerCase() === "fsbo";
+    const photo = (String(r.photos || "").split(/\s+/).filter(Boolean)[0]) || r.photo_url || "";
+    const usePhoto = photo && r.pc_front !== "plain";
+    const txt = `<div class="txt">
+        <img class="logo" src="assets/logo-dark.png" alt="Arizona Signature Homes">
+        <div class="k">${fsbo ? "For the owner of" : "A second look at"}</div>
+        <div class="street slab" style="font-size:${streetSize(r.street || "", !usePhoto)}pt">${E(r.street || "")}</div>
+        <div class="city">${E(r.city_zip || "")}</div>
+        <div class="rule"></div>
+        <div class="lead">Price, product and marketing, seen from a buyer's side, in a free 15-minute walkthrough.</div>
+        <div class="who"><b>Michael Karabatsos</b> &middot; REALTOR&reg; &middot; PAK Home Realty</div>
+      </div>`;
+    return usePhoto
+      ? `<div class="pc f-photo"><img class="bg" src="${E(photo)}" alt=""><div class="shade"></div>${txt}</div>`
+      : `<div class="pc f-plain"><div class="ring"></div><div class="door"><img src="assets/michael.jpg" alt="Michael Karabatsos"></div>${txt}<div class="gold"></div></div>`;
+  };
+
+  const back = r => `<div class="pc back">
+      <div class="msgside">
+        <img class="logo" src="assets/logo-light.png" alt="Arizona Signature Homes">
+        <div class="line">${E(r.pc_line || S.postcardLine(r))}</div>
+        ${r.pc_note ? `<div class="note"><span class="t">A note from Michael</span>${E(r.pc_note)}</div>` : ""}
+        <div class="scan">
+          <div class="qr">${qrSvg(S.pageUrl(r.code))}${window.SL_DEMO ? '<span class="smp">SAMPLE</span>' : ""}</div>
+          <div><div class="s1">Scan to see your home's page</div><div class="s2">or call or text Michael<br><b>${E(C.PHONE_DISPLAY)}</b></div></div>
+        </div>
+        <div class="sig"><img class="face" src="assets/michael.jpg" alt=""><div class="n"><b>Michael Karabatsos</b><br>REALTOR&reg;, Arizona Signature Homes</div><img class="pak" src="assets/pak-light.png" alt="PAK Home Realty"></div>
+        <div class="legal">Michael Karabatsos, REALTOR&reg; | Arizona Signature Homes | PAK Home Realty | Equal Housing Opportunity. If your home is currently listed with another broker, please disregard this. It is not a solicitation of that listing.</div>
+      </div>
+      <div class="mailside">
+        <div class="stamp">PLACE<br>POSTAGE<br>HERE</div>
+        <div class="to"><div class="first">Current Homeowner</div>${E(r.street || "")}<br>${E(r.city_zip || "")}</div>
+      </div>
+    </div>`;
+
+  out.innerHTML = rows.map(r => `<div class="side">${E(r.street || "")}: front</div>${front(r)}<div class="side">${E(r.street || "")}: back</div>${back(r)}`).join("");
+})();
+</script>
+</body>
+</html>

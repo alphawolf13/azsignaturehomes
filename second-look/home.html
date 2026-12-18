@@ -330,6 +330,16 @@ footer p{max-width:860px}
   }
   const r = got.record;
 
+  /* Count this open for Michael's builder ("Opened 3 times"). Not on Michael's own devices,
+     and once per 30 minutes per device, so a reload isn't a second open. Nothing about the visitor is sent. */
+  try {
+    const seenKey = "sl-open-" + code, last = Number(localStorage.getItem(seenKey) || 0);
+    if (!S.isMine() && Date.now() - last > 30 * 60 * 1000) {
+      localStorage.setItem(seenKey, String(Date.now()));
+      S.api("view", { body: { c: code } });
+    }
+  } catch (e) { /* counting is a bonus, never a reason for the page to fail */ }
+
   const fsbo = r.type === "fsbo";
   const full = !!(r.price_verdict || r.product_verdict || r.marketing_verdict);
   const M = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];

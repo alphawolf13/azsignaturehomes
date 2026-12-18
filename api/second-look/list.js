@@ -8,7 +8,9 @@ module.exports = async function handler(req, res) {
   if (!(await L.authed(req, res))) return;
   res.setHeader("Cache-Control", "no-store");
   try {
-    return res.status(200).json({ ok: true, records: await L.listRecords() });
+    const [records, views] = await Promise.all([L.listRecords(), L.listViews().catch(() => ({}))]);
+    records.forEach(r => { if (views[r.code]) r.views = views[r.code]; });
+    return res.status(200).json({ ok: true, records });
   } catch (e) {
     return res.status(502).json({ ok: false, error: "store" });
   }

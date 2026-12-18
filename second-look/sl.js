@@ -41,12 +41,29 @@ window.SL = (function () {
   /* Links inside the site (the preview build has no server, so it uses plain file links). */
   const pagePath = code => window.SL_DEMO ? "home.html?c=" + code : "/second-look/" + code;
   const hangerPath = codes => (window.SL_DEMO ? "hangers.html" : "/second-look/hangers") + "?c=" + codes.join(",");
+  const postcardPath = codes => (window.SL_DEMO ? "postcards.html" : "/second-look/postcards") + "?c=" + codes.join(",");
 
   /* The code in the address: /second-look/K7QM3X, or ?c=K7QM3X */
   function codeFromLocation() {
     const m = /\/second-look\/([A-HJ-NP-Z2-9]{6})\/?$/.exec(location.pathname);
     const q = new URLSearchParams(location.search);
     return (m ? m[1] : (q.get("c") || q.get("h") || "")).trim().toUpperCase();
+  }
+
+  /* A phone or computer where Michael unlocked the builder. His own opens of a house page are not counted. */
+  const MINE = "sl-michael-device";
+  const markMine = () => { try { localStorage.setItem(MINE, "1"); } catch (e) {} };
+  const isMine = () => { try { return localStorage.getItem(MINE) === "1"; } catch (e) { return false; } };
+
+  /* The postcard's words. Michael can change them per house (pc_line, pc_note); these are the defaults. */
+  function postcardLine(r) {
+    const fsbo = (r.type || "").toLowerCase() === "fsbo";
+    const full = !!(r.price_verdict || r.product_verdict || r.marketing_verdict);
+    return fsbo
+      ? (full ? "Selling it yourself? I pulled what's actually selling nearby so you can see where your home stands."
+              : "Selling it yourself? I can show you what's actually selling nearby, and where your home stands.")
+      : (full ? "Your listing ended without a sale. I looked into why, and what would change it."
+              : "Your listing ended without a sale. I'd like to show you why, and what would change it.");
   }
 
   const getKey = () => { try { return sessionStorage.getItem(KEY) || ""; } catch (e) { return ""; } };
@@ -71,5 +88,5 @@ window.SL = (function () {
     return data;
   }
 
-  return { num, money, perFt, esc, pageUrl, pagePath, hangerPath, codeFromLocation, getKey, setKey, api };
+  return { num, money, perFt, esc, pageUrl, pagePath, hangerPath, postcardPath, postcardLine, markMine, isMine, codeFromLocation, getKey, setKey, api };
 })();
